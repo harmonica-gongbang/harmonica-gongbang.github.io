@@ -13,6 +13,7 @@
 | `partners.js` | 쿠팡 파트너스 상품 링크 설정 — 승인 후 링크만 붙여 넣기 |
 | `stats.js` | 접속자 지표(현재 접속·오늘·전체) — Firebase 설정값 붙여 넣기 |
 | `database.rules.json` | Firebase 데이터베이스 보안 규칙 |
+| `vendor/abcjs-basic-min.js` | 오선지를 그리는 abcjs 라이브러리(MIT 라이선스, `vendor/abcjs-LICENSE.md`) |
 | `ads.js` | 애드센스 설정 — 게시자 ID와 광고 단위 ID를 여기서 관리 |
 | `site.css` | 가이드·소개·방침 페이지 공용 스타일 |
 | `ads.txt` | 애드센스 판매자 인증 파일 |
