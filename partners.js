@@ -9,8 +9,8 @@
 (function () {
   var ITEMS = [
     { key: 'diatonic',  name: '10홀 다이아토닉 C키', note: '포크·블루스·가요. 처음 한 개를 산다면', link: '' },
-    { key: 'tremolo',   name: '트레몰로(복음) 21·24홀 C키', note: '동요·가요·찬송가 멜로디', link: '' },
-    { key: 'chromatic', name: '12홀 크로매틱 C키', note: '재즈·클래식, 모든 반음 연주', link: '' },
+    { key: 'tremolo',   name: '삼익악기 트레몰로 24홀 C키 프리미엄 세트', note: '동요·가요·찬송가 멜로디에 잘 맞는 입문 세트', link: 'https://link.coupang.com/a/jkWHiSn6Jg' },
+    { key: 'chromatic', name: '호너 270 디럭스 크로매틱 12홀 C키', note: '재즈·클래식, 슬라이드로 모든 반음 연주', link: 'https://link.coupang.com/a/jkWOI7xwGW' },
     { key: 'extra',     name: '하모니카 교본·케이스', note: '연습과 보관에 함께 쓰기 좋은 것', link: '' }
   ];
 
