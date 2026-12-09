@@ -135,6 +135,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 .songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .song{text-align:left;padding:14px 16px;min-height:96px;display:flex;flex-direction:column;gap:4px;border-radius:14px;background:var(--card)}
 .song:hover{border-color:var(--red)}.song strong{font-size:17px}.song span{font-size:13px;color:var(--mute)}
+.song .ts{font-weight:600;color:var(--wood)}
 .song em{font-style:normal;font:600 13px "IBM Plex Mono",monospace;color:var(--wood);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .none{padding:18px;border:1px dashed var(--line);border-radius:14px}
 .none a,.ext a{color:var(--red)}
@@ -193,48 +194,48 @@ const KEYS=[['G',-5],['Ab',-4],['A',-3],['Bb',-2],['B',-1],['C',0],['Db',1],['D'
 const TON=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const SOL={'도':0,'레':2,'미':4,'파':5,'솔':7,'라':9,'시':11};
 const SONGS=[
- {t:'반짝반짝 작은 별',e:'Twinkle Twinkle Little Star',g:'동요 · 프랑스 민요',m:`C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2
+ {t:'반짝반짝 작은 별',ts:'4/4',e:'Twinkle Twinkle Little Star',g:'동요 · 프랑스 민요',m:`C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2
 G4 G4 F4 F4 | E4 E4 D4:2 | G4 G4 F4 F4 | E4 E4 D4:2
 C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2`},
- {t:'떴다 떴다 비행기',e:'Mary Had a Little Lamb',g:'동요 · 미국 민요',m:`E4 D4 C4 D4 | E4 E4 E4:2 | D4 D4 D4:2 | E4 G4 G4:2
+ {t:'떴다 떴다 비행기',ts:'4/4',e:'Mary Had a Little Lamb',g:'동요 · 미국 민요',m:`E4 D4 C4 D4 | E4 E4 E4:2 | D4 D4 D4:2 | E4 G4 G4:2
 E4 D4 C4 D4 | E4 E4 E4 E4 | D4 D4 E4 D4 | C4:4`},
- {t:'나비야',e:'Hänschen klein',g:'동요 · 독일 민요',m:`G4 E4 E4:2 | F4 D4 D4:2 | C4 D4 E4 F4 | G4 G4 G4:2
+ {t:'나비야',ts:'4/4',e:'Hänschen klein',g:'동요 · 독일 민요',m:`G4 E4 E4:2 | F4 D4 D4:2 | C4 D4 E4 F4 | G4 G4 G4:2
 G4 E4 E4 E4 | F4 D4 D4 D4 | C4 E4 G4 G4 | E4 E4 E4:2
 D4 D4 D4 D4 | D4 E4 F4:2 | E4 E4 E4 E4 | E4 F4 G4:2
 G4 E4 E4:2 | F4 D4 D4:2 | C4 E4 G4 G4 | C4:4`},
- {t:'생일 축하합니다',e:'Happy Birthday to You',g:'축하곡 · 힐 자매',m:`G4:0.75 G4:0.25 | A4 G4 C5 | B4:2 G4:0.75 G4:0.25 | A4 G4 D5 | C5:2
+ {t:'생일 축하합니다',ts:'3/4',e:'Happy Birthday to You',g:'축하곡 · 힐 자매',m:`G4:0.75 G4:0.25 | A4 G4 C5 | B4:2 G4:0.75 G4:0.25 | A4 G4 D5 | C5:2
 G4:0.75 G4:0.25 | G5 E5 C5 | B4 A4:2 | F5:0.75 F5:0.25 | E5 C5 D5 | C5:3`},
- {t:'환희의 송가',e:'Ode to Joy',g:'클래식 · 베토벤',m:`E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | E4:1.5 D4:0.5 D4:2
+ {t:'환희의 송가',ts:'4/4',e:'Ode to Joy',g:'클래식 · 베토벤',m:`E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | E4:1.5 D4:0.5 D4:2
 E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4:1.5 C4:0.5 C4:2
 D4 D4 E4 C4 | D4 E4:0.5 F4:0.5 E4 C4 | D4 E4:0.5 F4:0.5 E4 D4 | C4 D4 G3:2
 E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4:1.5 C4:0.5 C4:2`},
- {t:'징글벨',e:'Jingle Bells',g:'크리스마스 · 피어폰트',m:`E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:0.5 | E4:4
+ {t:'징글벨',ts:'4/4',e:'Jingle Bells',g:'크리스마스 · 피어폰트',m:`E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:0.5 | E4:4
 F4 F4 F4:1.5 F4:0.5 | F4 E4 E4 E4:0.5 E4:0.5 | E4 D4 D4 E4 | D4:2 G4:2
 E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:0.5 | E4:4
 F4 F4 F4 F4 | F4 E4 E4 E4:0.5 E4:0.5 | G4 G4 F4 D4 | C4:4`},
- {t:'고요한 밤 거룩한 밤',e:'Silent Night',g:'크리스마스 · 그루버',m:`G4:1.5 A4:0.5 G4 E4:3 | G4:1.5 A4:0.5 G4 E4:3
+ {t:'고요한 밤 거룩한 밤',ts:'6/8',e:'Silent Night',g:'크리스마스 · 그루버',m:`G4:1.5 A4:0.5 G4 E4:3 | G4:1.5 A4:0.5 G4 E4:3
 D5:2 D5 B4:3 | C5:2 C5 G4:3
 A4:2 A4 C5:1.5 B4:0.5 A4 | G4:1.5 A4:0.5 G4 E4:3
 A4:2 A4 C5:1.5 B4:0.5 A4 | G4:1.5 A4:0.5 G4 E4:3
 D5:2 D5 F5:1.5 D5:0.5 B4 | C5:3 E5:3
 C5:1.5 G4:0.5 E4 G4:1.5 F4:0.5 D4 | C4:6`},
- {t:'런던 다리',e:'London Bridge Is Falling Down',g:'동요 · 영국 민요',m:`G4:1.5 A4:0.5 G4 F4 | E4 F4 G4:2 | D4 E4 F4:2 | E4 F4 G4:2
+ {t:'런던 다리',ts:'4/4',e:'London Bridge Is Falling Down',g:'동요 · 영국 민요',m:`G4:1.5 A4:0.5 G4 F4 | E4 F4 G4:2 | D4 E4 F4:2 | E4 F4 G4:2
 G4:1.5 A4:0.5 G4 F4 | E4 F4 G4:2 | D4:2 G4:2 | E4 C4:3`},
- {t:'자크 형제 (돌림노래)',e:'Frère Jacques',g:'동요 · 프랑스 민요',m:`C5 D5 E5 C5 | C5 D5 E5 C5 | E5 F5 G5:2 | E5 F5 G5:2
+ {t:'자크 형제 (돌림노래)',ts:'4/4',e:'Frère Jacques',g:'동요 · 프랑스 민요',m:`C5 D5 E5 C5 | C5 D5 E5 C5 | E5 F5 G5:2 | E5 F5 G5:2
 G5:0.5 A5:0.5 G5:0.5 F5:0.5 E5 C5 | G5:0.5 A5:0.5 G5:0.5 F5:0.5 E5 C5 | C5 G4 C5:2 | C5 G4 C5:2`},
- {t:'클레멘타인',e:'Oh My Darling, Clementine',g:'미국 민요 · 넓고 넓은 바닷가에',m:`C5:0.75 C5:0.25 C5 G4 | E5:0.75 E5:0.25 E5 C5 | C5:0.75 E5:0.25 G5:1.5 G5:0.5 | F5 E5 D5:2
+ {t:'클레멘타인',ts:'3/4',e:'Oh My Darling, Clementine',g:'미국 민요 · 넓고 넓은 바닷가에',m:`C5:0.75 C5:0.25 C5 G4 | E5:0.75 E5:0.25 E5 C5 | C5:0.75 E5:0.25 G5:1.5 G5:0.5 | F5 E5 D5:2
 D5:0.75 E5:0.25 F5:1.5 F5:0.5 | E5 D5 E5 C5 | C5:0.75 E5:0.25 D5:1.5 G4:0.5 | B4 D5 C5:2`},
- {t:'오 수재너',e:'Oh! Susanna',g:'미국 민요 · 포스터',m:`C4:0.5 D4:0.5 | E4 G4 G4:1.5 A4:0.5 | G4 E4 C4:1.5 D4:0.5 | E4 E4 D4 C4 | D4:3
+ {t:'오 수재너',ts:'4/4',e:'Oh! Susanna',g:'미국 민요 · 포스터',m:`C4:0.5 D4:0.5 | E4 G4 G4:1.5 A4:0.5 | G4 E4 C4:1.5 D4:0.5 | E4 E4 D4 C4 | D4:3
 C4:0.5 D4:0.5 | E4 G4 G4:1.5 A4:0.5 | G4 E4 C4:1.5 D4:0.5 | E4 E4 D4 D4 | C4:3 R
 F4:2 F4:2 | A4:2 A4 A4 | G4 G4 E4 C4 | D4:3 C4:0.5 D4:0.5
 E4 G4 G4:1.5 A4:0.5 | G4 E4 C4:1.5 D4:0.5 | E4 E4 D4 D4 | C4:4`},
- {t:'성자들의 행진',e:'When the Saints Go Marching In',g:'영가 · 미국 전래',m:`R C4 E4 F4 | G4:4 | R C4 E4 F4 | G4:4
+ {t:'성자들의 행진',ts:'4/4',e:'When the Saints Go Marching In',g:'영가 · 미국 전래',m:`R C4 E4 F4 | G4:4 | R C4 E4 F4 | G4:4
 R C4 E4 F4 | G4:2 E4:2 | C4:2 E4:2 | D4:4
 R E4 E4 D4 | C4:3 C4 | E4:2 G4:2 | G4 F4:3
 R E4 E4 F4 | G4:2 E4:2 | C4:2 D4:2 | C4:4`}
 ];
 
-let S={src:'',type:'tr24',key:'C',tonic:'C',bend:true,ob:false,style:'num',shift:0,bpm:100};
+let S={src:'',ts:'4/4',type:'tr24',key:'C',tonic:'C',bend:true,ob:false,style:'num',shift:0,bpm:100};
 let saved={};try{saved=JSON.parse(localStorage.getItem('harptab.v1')||'{}')||{}}catch(e){}
 Object.assign(S,saved);if(!('src' in saved))S.src=twoBars(SONGS[0].m);
 const save=()=>{try{localStorage.setItem('harptab.v1',JSON.stringify(S))}catch(e){}};
@@ -350,6 +351,18 @@ function showHoles(lo,hi,smooth){
 const BAR='\u0001';
 function measures(l){const out=[];let cur=[];const fl=()=>{if(cur.length)out.push(`<span class="ms">${cur.join('')}</span>`);cur=[]};
  for(const x of l){if(x===BAR){fl();out.push('<i class="bar"></i>')}else cur.push(x)}fl();return out.join('')}
+/* 박자표: 곡에 적힌 값이 있으면 쓰고, 직접 입력한 멜로디는 마디 길이로 짐작 */
+const tsBeats=t=>t?+t.split('/')[0]:0;
+function meter(items){
+ const sums=[];let cur=0,has=false;
+ for(const it of items){if(it.k==='bar'||it.k==='br'){if(cur>0)sums.push(Math.round(cur*4)/4);cur=0;if(it.k==='bar')has=true}else if(it.k==='n'||it.k==='r')cur+=it.d}
+ if(cur>0)sums.push(Math.round(cur*4)/4);
+ if(!has&&sums.length<2)return '';
+ const body=sums.length>2?sums.slice(1,-1):sums,cnt={};body.forEach(x=>cnt[x]=(cnt[x]||0)+1);
+ const top=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+ if(S.ts&&tsBeats(S.ts)===top)return S.ts;
+ return top>=2&&top<=6&&Number.isInteger(top)?top+'/4':'';
+}
 /* 곡집 악보를 한 줄에 두 마디씩 보기 좋게 */
 function twoBars(m){return m.split('\n').flatMap(line=>{const ms=line.split('|').map(x=>x.trim()).filter(Boolean),o=[];for(let i=0;i<ms.length;i+=2)o.push(ms.slice(i,i+2).join(' | '));return o}).join('\n')}
 
@@ -381,7 +394,8 @@ function render(){
  $('#txt').textContent=txt.map(t=>t.join(' ')).filter(Boolean).join('\n');
  const bad=pick.filter(x=>!x).length,bn=pick.filter(x=>x&&x.t!=='n').length;
  const lo=ms.length?nm(Math.min(...ms)):'-',hi=ms.length?nm(Math.max(...ms)):'-';
- $('#stats').innerHTML=`<span>음 <b>${ms.length}</b>개</span><span>음역 <b>${lo} – ${hi}</b></span>${S.type[0]==='t'?'':`<span>${S.type==='dia'?'벤딩·오버블로우':'슬라이드'} <b>${bn}</b></span>`}<span class="${bad?'bad':''}">낼 수 없는 음 <b>${bad}</b></span>${bad?'<span>→ “가장 쉬운 조로 맞추기”를 눌러 보세요</span>':''}`;
+ const mt=meter(items);
+ $('#stats').innerHTML=`${mt?`<span>박자 <b>${mt}</b>${mt==='6/8'?' (8분음표 하나를 1박으로 셈)':''}</span>`:''}<span>음 <b>${ms.length}</b>개</span><span>음역 <b>${lo} – ${hi}</b></span>${S.type[0]==='t'?'':`<span>${S.type==='dia'?'벤딩·오버블로우':'슬라이드'} <b>${bn}</b></span>`}<span class="${bad?'bad':''}">낼 수 없는 음 <b>${bad}</b></span>${bad?'<span>→ “가장 쉬운 조로 맞추기”를 눌러 보세요</span>':''}`;
  drawHarp(H,null);
  {const hs=pick.filter(Boolean).map(o=>o.h);if(hs.length)showHoles(Math.min(...hs),Math.max(...hs),false)}
  /* 키 추천 */
@@ -404,7 +418,7 @@ function render(){
 /* 곡집 */
 function songs(){
  const q=$('#q').value.trim().toLowerCase(),f=SONGS.filter(s=>!q||(s.t+s.e+s.g).toLowerCase().includes(q));
- $('#songs').innerHTML=f.map(s=>`<button class="song" data-s="${SONGS.indexOf(s)}"><strong>${esc(s.t)}</strong><span>${esc(s.e)} · ${esc(s.g)}</span><em>${esc(s.m.split('\n')[0])}</em></button>`).join('')||`<div class="none">곡집에 “${esc(q)}”이(가) 없어요. 악보의 음을 그대로 위 입력칸에 적으면 탭으로 바꿔 드립니다.</div>`;
+ $('#songs').innerHTML=f.map(s=>`<button class="song" data-s="${SONGS.indexOf(s)}"><strong>${esc(s.t)}</strong><span>${esc(s.e)} · ${esc(s.g)}</span><span class="ts">${esc(s.ts||'')} 박자</span><em>${esc(s.m.split('\n')[0])}</em></button>`).join('')||`<div class="none">곡집에 “${esc(q)}”이(가) 없어요. 악보의 음을 그대로 위 입력칸에 적으면 탭으로 바꿔 드립니다.</div>`;
  $('#ext').innerHTML=`찾는 곡이 없나요? <a href="https://www.google.com/search?q=${encodeURIComponent((q?q+' ':'')+'하모니카 악보 계이름')}" target="_blank" rel="noopener">웹에서 “${esc(q?q+' ':'')}하모니카 악보” 찾아보기</a> — 찾은 계이름이나 숫자보를 위에 붙여 넣으면 내 하모니카용 탭으로 바뀝니다.`;
 }
 
@@ -447,7 +461,7 @@ $('#harp').addEventListener('click',e=>{const r=e.target.closest('.hit');if(!r)r
  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();tone(m,ac.currentTime+.02,.4)}catch(err){}
  drawHarp(H,{h:h+1,d})});
 $('#keyList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;S.key=b.dataset.k;S.shift=best(true);sync();render()});
-const loadSong=i=>{if(!SONGS[i])return;stop();S.src=twoBars(SONGS[i].m);S.shift=0;S.shift=best(false);render();$('#make').scrollIntoView({behavior:'smooth'})};
+const loadSong=i=>{if(!SONGS[i])return;stop();S.src=twoBars(SONGS[i].m);S.ts=SONGS[i].ts||'';S.shift=0;S.shift=best(false);render();$('#make').scrollIntoView({behavior:'smooth'})};
 $('#songs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)loadSong(+b.dataset.s)});
 const fromHash=()=>{const h=location.hash.match(/^#song-(\d+)$/);if(h)loadSong(+h[1])};addEventListener('hashchange',fromHash);
 $('#q').addEventListener('input',songs);
