@@ -232,7 +232,7 @@ R E4 E4 D4 | C4:3 C4 | E4:2 G4:2 | G4 F4:3
 R E4 E4 F4 | G4:2 E4:2 | C4:2 D4:2 | C4:4`}
 ];
 
-let S={src:SONGS[0].m,type:'dia',key:'C',tonic:'C',bend:true,ob:false,style:'num',shift:0,bpm:100};
+let S={src:SONGS[0].m,type:'tr24',key:'C',tonic:'C',bend:true,ob:false,style:'num',shift:0,bpm:100};
 try{Object.assign(S,JSON.parse(localStorage.getItem('harptab.v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('harptab.v1',JSON.stringify(S))}catch(e){}};
 
