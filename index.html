@@ -9,18 +9,18 @@
 <meta name="google-adsense-account" content="ca-pub-0000000000000000">
 <script src="ads.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=IBM+Plex+Mono:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 친절한 악기점 선생님 — 따뜻하고 손에 잡히는 도구
    IDEA: 하모니카 본체가 곧 악보 — 커버 플레이트, 나무 콤, 구멍 번호
    PICTURE: 크게 그린 하모니카, 연주하면 구멍이 빨갛게 켜지고 눌러서 입력도 됨
-   COLOUR and TYPE: 금속 은빛 + 배나무 콤 갈색 + 리드 빨강, Plex Sans KR 700 제목 / Plex Sans KR 본문 / Plex Mono 탭 숫자
+   COLOUR and TYPE: 금속 은빛 + 배나무 콤 갈색 + 리드 빨강, Plex Sans KR 500 제목 / Plex Sans KR 본문 / Plex Mono 탭 숫자
    LAYOUT: 상단 작업대(입력·하모니카·탭) → 곡 찾기 → 키 추천·구멍 지도 → 표기법 */
 :root{color-scheme:light dark;--bg:light-dark(#f3efe6,#14151a);--card:light-dark(#fffdf8,#1d1f26);--ink:light-dark(#1d1c1a,#ece8df);--mute:light-dark(#6b665c,#a39e93);--line:light-dark(#ddd6c8,#33363f);--red:light-dark(#c8321f,#ff6b55);--wood:light-dark(#9a6438,#b57a48);--soft:light-dark(#efe7d6,#262932)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"IBM Plex Sans KR",sans-serif;font-weight:700;letter-spacing:-0.01em;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1,h2{font-family:"IBM Plex Sans KR",sans-serif;font-weight:500;letter-spacing:-0.01em;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
 h2{font-size:clamp(26px,3.4vw,34px)}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:auto}
 button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
@@ -35,7 +35,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
 
 <style>
 .top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
-.logo{font-weight:700;font-size:22px;display:flex;gap:10px;align-items:center}
+.logo{font-weight:600;font-size:22px;display:flex;gap:10px;align-items:center}
 .logo i{display:inline-block;width:34px;height:16px;border-radius:4px;background:linear-gradient(#e9ebee,#9aa1aa);box-shadow:inset 0 -6px 0 var(--wood)}
 .top nav{display:flex;flex-wrap:wrap;gap:4px 18px}.top nav a{color:var(--ink);text-decoration:none;padding:10px 0}.top nav a:hover{color:var(--red)}
 </style>
@@ -45,7 +45,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
 <style>
 #make h1{font-size:clamp(32px,4.6vw,50px)}
 .lead{color:var(--mute);max-width:62ch;margin:0 0 22px}
-.bench{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+.bench{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start}
 @media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 textarea{width:100%;min-height:190px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:12px;font-family:"IBM Plex Mono",monospace;font-size:15px;line-height:1.7;resize:vertical}
@@ -86,6 +86,19 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 <p class="lead">멜로디를 적고 내 하모니카를 고르면, 몇 번 구멍을 불고 들이쉴지 알려 드려요. 아래 <a href="#find" style="color:var(--red)">곡 찾기</a>에서 곡을 골라도 됩니다.</p>
 <div class="bench">
  <div class="panel">
+  <div class="fig"><svg id="harp" role="img" aria-label="하모니카 구멍 그림"></svg></div>
+  <p class="hint" id="harpHint">구멍 위쪽을 누르면 불기, 아래쪽을 누르면 들이쉬기 음이 입력됩니다.</p>
+  <div class="stats" id="stats"></div>
+  <div class="tab" id="tab" aria-live="polite"></div>
+  <div class="legend"><span class="l1">벤딩</span><span class="l2">오버블로우·슬라이드</span><span class="l3">이 하모니카로 낼 수 없는 음</span></div>
+  <div class="acts">
+   <button class="go" id="play">▶ 들어보기</button>
+   <label>빠르기 <input type="range" id="bpm" min="50" max="200" value="100"><output id="bpmv">100</output></label>
+   <button id="copy">탭 복사</button><button id="undo">마지막 음 지우기</button><button id="clear">비우기</button>
+  </div>
+  <details><summary>텍스트 탭 보기</summary><pre id="txt"></pre></details>
+ </div>
+ <div class="panel">
   <label for="src" class="lbl">멜로디</label>
   <textarea id="src" spellcheck="false" placeholder="예) 도 도 솔 솔 라 라 솔"></textarea>
   <p class="hint">도레미, C4 E4 G4, 1 3 5 중 편한 방식으로 띄어 쓰세요. 길게 끄는 음은 <code>솔:2</code>처럼 박자를 붙입니다.</p>
@@ -108,19 +121,6 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
     <label class="chk"><input type="checkbox" id="ob">오버블로우 사용</label>
    </div>
   </details>
- </div>
- <div class="panel">
-  <div class="fig"><svg id="harp" role="img" aria-label="하모니카 구멍 그림"></svg></div>
-  <p class="hint" id="harpHint">구멍 위쪽을 누르면 불기, 아래쪽을 누르면 들이쉬기 음이 입력됩니다.</p>
-  <div class="stats" id="stats"></div>
-  <div class="tab" id="tab" aria-live="polite"></div>
-  <div class="legend"><span class="l1">벤딩</span><span class="l2">오버블로우·슬라이드</span><span class="l3">이 하모니카로 낼 수 없는 음</span></div>
-  <div class="acts">
-   <button class="go" id="play">▶ 들어보기</button>
-   <label>빠르기 <input type="range" id="bpm" min="50" max="200" value="100"><output id="bpmv">100</output></label>
-   <button id="copy">탭 복사</button><button id="undo">마지막 음 지우기</button><button id="clear">비우기</button>
-  </div>
-  <details><summary>텍스트 탭 보기</summary><pre id="txt"></pre></details>
  </div>
 </div>
 </div></section>
