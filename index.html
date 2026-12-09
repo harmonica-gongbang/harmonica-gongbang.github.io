@@ -73,6 +73,9 @@ select{min-height:44px;border:1px solid var(--line);border-radius:10px;backgroun
 .c.short{background:color-mix(in srgb,var(--soft) 55%,var(--card))}.c.short .du{color:var(--wood)}
 .c.long .du{color:var(--ink)}
 .c.on .du{color:#fff}
+.c.short b{font-size:18px}
+.c.bm::after{content:"";position:absolute;left:0;right:-6px;bottom:3px;height:3px;border-radius:2px;background:var(--wood)}
+.c.bm-start::after{left:6px}.c.bm-end::after{right:6px}
 .c.xs{padding:16px 0 6px}.c.xs b{font-size:13px}.c.xs small{font-size:10px}
 .bar{width:2px;background:var(--line);border-radius:2px;margin:0 3px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
@@ -386,10 +389,21 @@ function render(){
  const H=harpDef(),g=byM(H.opts),items=parse(S.src),notes=items.filter(x=>x.k==='n'),ms=notes.map(x=>x.m+S.shift),pick=assign(ms,g);
  let ni=0,lines=[[]],txt=[[]];view=[];
  /* 칸 너비를 박자에 비례: 2박 칸 = 1박 칸 2개 + 그 사이 간격(6px). 가장 짧은 음도 읽을 수 있게 한 박 너비(P)를 곡마다 정함 */
- const GAP=6,ds=items.filter(x=>x.k==='n'||x.k==='r').map(x=>x.d),minD=ds.length?Math.min(...ds):1,P=Math.min(100,Math.max(52,36/minD));
- for(const it of items){
+ const GAP=6,ds=items.filter(x=>x.k==='n'||x.k==='r').map(x=>x.d),minD=ds.length?Math.min(...ds):1,
+  tw=$('#tab').clientWidth||600,mb=tsBeats(meter(items))||4,
+  P=minD<1?Math.min(88,Math.max(60,(tw-16+GAP)/mb)):52,MIN=Math.min(38,Math.floor(P/2-GAP));
+ /* 1박보다 짧은 음이 이어진 묶음(예: ½+½, ¾+¼)은 묶음 전체 너비를 박자대로 지키면서,
+    그 안에서 가장 짧은 칸도 MIN 이상이 되게 나눔. 묶음은 아래에 이음줄(빔)로 표시 */
+ const W=new Map(),BM=new Map();
+ {let run=[];const flush=()=>{if(!run.length)return;const sum=run.reduce((a,i)=>a+items[i].d,0),T=sum*P-GAP,inner=T-(run.length-1)*GAP;
+   let ws=run.map(i=>items[i].d*P-GAP);
+   if(ws.some(w=>w<MIN)){const small=run.map(i=>items[i].d*P-GAP<MIN),k=small.filter(Boolean).length,restD=run.reduce((a,i,j)=>a+(small[j]?0:items[i].d),0),rem=inner-k*MIN;
+     ws=(restD&&rem/restD*Math.min(...run.filter((i,j)=>!small[j]).map(i=>items[i].d))>=MIN)?run.map((i,j)=>small[j]?MIN:rem*items[i].d/restD):run.map(i=>Math.max(MIN,items[i].d*P-GAP))}
+   run.forEach((i,j)=>{W.set(i,Math.round(ws[j]));if(run.length>1)BM.set(i,' bm'+(j===0?' bm-start':'')+(j===run.length-1?' bm-end':''))});run=[]};
+  items.forEach((it,i)=>{if((it.k==='n'||it.k==='r')&&it.d<1)run.push(i);else flush()});flush();}
+ for(const [ii,it] of items.entries()){
   if(it.k==='br'){lines.push([]);txt.push([]);continue}
-  const L=lines[lines.length-1],T=txt[txt.length-1],wd=Math.max(16,Math.round((it.d||1)*P-GAP)),xs=wd<34?' xs':'';
+  const L=lines[lines.length-1],T=txt[txt.length-1],wd=W.get(ii)??Math.max(16,Math.round((it.d||1)*P-GAP)),xs=(wd<34?' xs':'')+(BM.get(ii)||'');
   if(it.k==='bar'){L.push(BAR);T.push('|');continue}
   if(it.k==='x'){L.push(`<div class="c bad${xs}" style="width:${wd}px"><i class="du">${durLab(it.d||1,wd)}</i><b>${esc(it.s)}</b><small>알 수 없음</small></div>`);T.push('?');continue}
   if(it.k==='r'){view.push({r:1,d:it.d});L.push(`<div class="c rest${xs}${durCls(it.d)}" data-v="${view.length-1}" style="width:${wd}px"><i class="du">${durLab(it.d,wd)}</i><b>·</b><small>쉼</small></div>`);T.push('.');continue}
@@ -478,6 +492,7 @@ const hint=()=>{$('#harpHint').textContent=S.type==='dia'?'구멍 위쪽을 누�
 hint();$('#type').addEventListener('change',hint);
 try{if(!localStorage.getItem('harptab.v1'))S.shift=best(false)}catch(e){S.shift=best(false)}
 render();songs();fromHash();
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,200)});
 }
 </script>
 </body>
