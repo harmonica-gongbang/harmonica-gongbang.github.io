@@ -11,6 +11,8 @@ a{color:var(--red)}
 .top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
 .logo{font-weight:600;font-size:22px;display:flex;gap:10px;align-items:center;color:var(--ink);text-decoration:none}
 .logo i{display:inline-block;width:34px;height:16px;border-radius:4px;background:linear-gradient(#e9ebee,#9aa1aa);box-shadow:inset 0 -6px 0 var(--wood)}
+.top nav .sep{flex:none;align-self:center;width:1px;height:18px;margin:0 4px;background:color-mix(in srgb,var(--ink) 25%,transparent)}
+@media(max-width:600px){.top nav .sep{display:none}}
 .top nav{display:flex;flex-wrap:wrap;gap:4px 18px}.top nav a{color:var(--ink);text-decoration:none;padding:10px 0}.top nav a:hover,.top nav a[aria-current]{color:var(--red)}
 main{max-width:760px;margin:auto;padding:clamp(28px,5vw,56px) max(5vw,16px)}
 .lead{color:var(--mute);font-size:18px}
