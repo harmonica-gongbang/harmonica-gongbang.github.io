@@ -33,6 +33,11 @@ ol li,ul li{margin:.35em 0}
 .pick:hover{border-color:var(--red)}.pick span{font-size:14px;color:var(--mute)}.pick em{font-style:normal;font-size:14px;color:var(--red);margin-top:4px}
 .disclose{font-size:13px;color:var(--mute);margin:10px 0 0}
 .ad{margin:32px 0;text-align:center}.ad::before{content:"광고";display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
+.stats-strip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:0;font-size:13px;color:var(--mute);width:100%}
+.stats-strip[hidden]{display:none}
+.stats-strip b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.stats-strip .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3f9a57;margin-right:6px;box-shadow:0 0 0 0 rgba(63,154,87,.5);animation:live 2s infinite}
+@keyframes live{70%{box-shadow:0 0 0 6px rgba(63,154,87,0)}100%{box-shadow:0 0 0 0 rgba(63,154,87,0)}}
 footer{padding:22px max(5vw,16px);border-top:1px solid var(--line);font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
 footer nav{display:flex;flex-wrap:wrap;gap:4px 16px}footer a{color:var(--mute)}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}

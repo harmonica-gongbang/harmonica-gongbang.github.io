@@ -1,0 +1,25 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "online": {
+      ".read": true,
+      "$id": {
+        ".write": true,
+        ".validate": "newData.val() === true || !newData.exists()"
+      }
+    },
+    "daily": {
+      "$day": {
+        ".read": true,
+        ".write": true,
+        ".validate": "$day.matches(/^\\d{4}-\\d{2}-\\d{2}$/) && newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 1)"
+      }
+    },
+    "total": {
+      ".read": true,
+      ".write": true,
+      ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 1)"
+    }
+  }
+}

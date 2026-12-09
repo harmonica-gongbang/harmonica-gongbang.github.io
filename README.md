@@ -11,6 +11,8 @@
 | `about.html` | 사이트 소개·문의 |
 | `privacy.html` | 개인정보처리방침 (애드센스 고지 포함) |
 | `partners.js` | 쿠팡 파트너스 상품 링크 설정 — 승인 후 링크만 붙여 넣기 |
+| `stats.js` | 접속자 지표(현재 접속·오늘·전체) — Firebase 설정값 붙여 넣기 |
+| `database.rules.json` | Firebase 데이터베이스 보안 규칙 |
 | `ads.js` | 애드센스 설정 — 게시자 ID와 광고 단위 ID를 여기서 관리 |
 | `site.css` | 가이드·소개·방침 페이지 공용 스타일 |
 | `ads.txt` | 애드센스 판매자 인증 파일 |
@@ -57,3 +59,13 @@
 ```
 
 곡 링크는 `index.html#song-번호` (0부터 시작) 형식으로 걸 수 있습니다.
+
+## 접속자 지표 켜기 (Firebase, 무료)
+
+1. https://console.firebase.google.com 에서 **프로젝트 추가** (이름 예: harmonica-gongbang, Google 애널리틱스는 꺼도 됨)
+2. 왼쪽 **빌드 → Realtime Database → 데이터베이스 만들기** — 위치는 **싱가포르(asia-southeast1)**, **잠금 모드**로 시작
+3. 데이터베이스의 **규칙** 탭에 `database.rules.json` 내용을 그대로 붙여 넣고 **게시**
+4. **프로젝트 설정(톱니바퀴) → 일반 → 내 앱 → 웹(</>)** 으로 앱 등록 → 나오는 `firebaseConfig`의 값을 `stats.js`의 `CONFIG`에 붙여 넣기
+5. 커밋하면 모든 페이지 아래쪽에 `현재 접속 · 오늘 · 전체`가 표시됩니다.
+
+무료(Spark) 요금제는 동시 접속 100명까지 셀 수 있고, 넘으면 그 이상은 연결이 거절됩니다(사이트 자체는 정상 동작).

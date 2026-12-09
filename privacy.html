@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
+<script type="module" src="stats.js"></script>
 </head>
 <body>
 <header class="top"><a class="logo" href="index.html"><i></i>하모니카 공방</a>
@@ -44,16 +45,24 @@
 <li>"웹에서 악보 찾아보기" 링크를 누르면 Google 검색으로 이동하며, 이후에는 해당 사이트의 방침이 적용됩니다.</li>
 </ul>
 
-<h2>5. 아동의 개인정보</h2>
+<h2>5. 접속자 통계</h2>
+<p>사이트 아래쪽에 표시되는 접속자 수(현재 접속, 오늘, 전체)를 세기 위해 Google Firebase 실시간 데이터베이스를 사용합니다.</p>
+<ul>
+<li>저장되는 것은 날짜별 방문 수와 현재 열린 페이지 수뿐이며, 이름·이메일·IP 주소 같은 개인을 알아볼 수 있는 정보는 사이트 데이터베이스에 저장하지 않습니다.</li>
+<li>같은 브라우저를 하루에 한 번만 세기 위해, 마지막 방문 날짜를 이용자 브라우저의 로컬 저장소에 보관합니다.</li>
+<li>데이터베이스에 연결하는 과정에서 Google이 접속 기록을 처리할 수 있으며, 이는 <a href="https://firebase.google.com/support/privacy">Firebase 개인정보 보호 안내</a>를 따릅니다.</li>
+</ul>
+
+<h2>6. 아동의 개인정보</h2>
 <p>사이트는 어린이를 포함한 누구에게서도 개인정보를 직접 수집하지 않습니다.</p>
 
-<h2>6. 문의처</h2>
+<h2>7. 문의처</h2>
 <div class="box"><p>개인정보 관련 문의: <a href="mailto:dhheo0@gmail.com">dhheo0@gmail.com</a></p></div>
 
-<h2>7. 방침의 변경</h2>
+<h2>8. 방침의 변경</h2>
 <p>이 방침이 바뀌면 이 페이지에 시행일과 함께 게시합니다.</p>
 </main>
 
-<footer><span>하모니카 공방</span><nav><a href="index.html">악보 만들기</a><a href="guide.html">입문 가이드</a><a href="about.html">소개·문의</a><a href="privacy.html">개인정보처리방침</a></nav></footer>
+<footer><p class="stats-strip" hidden aria-label="접속자 지표"><span><i class="live" aria-hidden="true"></i>현재 접속 <b data-k="online">0</b></span><span>오늘 <b data-k="today">0</b></span><span>전체 <b data-k="total">0</b></span></p><span>하모니카 공방</span><nav><a href="index.html">악보 만들기</a><a href="guide.html">입문 가이드</a><a href="about.html">소개·문의</a><a href="privacy.html">개인정보처리방침</a></nav></footer>
 </body>
 </html>
