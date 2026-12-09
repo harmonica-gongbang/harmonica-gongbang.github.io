@@ -139,6 +139,15 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 #find{background:var(--soft)}
 .search{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 18px}
 .search input{flex:1 1 260px;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card)}
+.search .fsel{flex:none;font-size:13px;color:var(--mute)}.search select{min-height:48px;border-radius:12px}
+.search input{min-height:48px;align-self:end}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.chips button{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:0 14px;background:var(--card)}
+.chips button b{font-weight:600;color:var(--mute)}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.chips button[aria-pressed=true] b{color:var(--bg)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.dot.ok{background:#3f9a57}.dot.shift{background:#3b78c4}.dot.tech{background:#d79a2b}.dot.hard{background:#9a958c}
+.song .fit{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink)}
 .songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .song{text-align:left;padding:14px 16px;min-height:96px;display:flex;flex-direction:column;gap:4px;border-radius:14px;background:var(--card)}
 .song:hover{border-color:var(--red)}.song strong{font-size:17px}.song span{font-size:13px;color:var(--mute)}
@@ -150,8 +159,18 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 </style>
 <section class="band" id="find"><div class="wrap">
 <h2>곡 찾기</h2>
-<p class="lead">곡을 누르면 위 작업대에 불러오고, 지금 고른 하모니카에 맞게 조를 자동으로 맞춥니다. 곡집은 저작권이 끝난 민요·동요·고전 선율만 담았어요.</p>
-<div class="search"><input id="q" type="search" placeholder="곡 이름으로 찾기 (예: 별, 크리스마스, 생일)" aria-label="곡 검색"></div>
+<p class="lead">내 하모니카를 고르면 곡마다 바로 불 수 있는지 알려 드려요. 곡을 누르면 위 악보에 불러오고, 연주하기 쉬운 조로 자동으로 맞춥니다. 곡집은 저작권이 끝난 민요·동요·고전 선율만 담았어요.</p>
+<div class="search">
+ <label class="fsel">하모니카<select id="fType"><option value="dia">10홀 다이아토닉</option><option value="chr12">12홀 크로매틱 (C)</option><option value="chr16">16홀 크로매틱 (C)</option><option value="tr21">21홀 트레몰로 (복음)</option><option value="tr24">24홀 트레몰로 (복음)</option></select></label>
+ <label class="fsel" id="fKeyWrap">키<select id="fKey"></select></label>
+ <input id="q" type="search" placeholder="곡 이름으로 찾기 (예: 별, 크리스마스)" aria-label="곡 검색">
+</div>
+<div class="chips" id="chips" role="group" aria-label="연주 가능 여부로 거르기">
+ <button data-f="all">전체 <b></b></button>
+ <button data-f="ok"><i class="dot ok"></i>바로 연주 <b></b></button>
+ <button data-f="shift"><i class="dot shift"></i>조옮김하면 연주 <b></b></button>
+ <button data-f="tech"><i class="dot tech"></i>연습 필요 <b></b></button>
+</div>
 <div class="songs" id="songs"></div>
 <p class="ext" id="ext"></p>
 </div></section>
@@ -435,12 +454,29 @@ function render(){
  let tr=`<thead><tr><th>구멍</th>${hs.map(i=>`<th>${i+1}</th>`).join('')}</tr></thead><tbody><tr><td>불기</td>${cell(h=>H.B[h-1]==null?'':nm(H.B[h-1]))}</tr><tr><td>들이쉬기</td>${cell(h=>H.D[h-1]==null?'':nm(H.D[h-1]))}</tr>`;
  tr+=H.tr?'':S.type==='dia'?`<tr><td>벤딩</td>${cell(h=>list(h,'bend')||'–')}</tr><tr><td>오버블로우</td>${cell(h=>list(h,'ob')||'–')}</tr>`:`<tr><td>슬라이드</td>${cell(h=>list(h,'sl'))}</tr>`;
  $('#map').innerHTML=tr+'</tbody>';
+ if($('#chips'))songs();
 }
 
 /* 곡집 */
+/* 곡마다 지금 하모니카로 얼마나 쉽게 불 수 있는지 */
+const FITLAB={ok:'바로 연주',shift:'조옮김하면 바로 연주',tech:'',hard:''};
+function songFit(song){
+ const ms=parse(song.m).filter(x=>x.k==='n').map(x=>x.m),g=byM(harpDef().opts);
+ const pick=list=>list.map(sh=>({sh,...costAt(ms,g,sh)})).sort((a,b)=>a.bad-b.bad||a.bend-b.bend||Math.abs(a.sh)-Math.abs(b.sh))[0];
+ const oct=pick([0,12,-12,24,-24]);if(!oct.bad&&!oct.bend)return{k:'ok',t:'바로 연주'};
+ const any=pick([...Array(49).keys()].map(i=>i-24));if(!any.bad&&!any.bend)return{k:'shift',t:'조옮김하면 바로 연주'};
+ if(!any.bad)return{k:'tech',t:S.type==='dia'?`벤딩 ${any.bend}회 필요`:`슬라이드 ${any.bend}회 필요`};
+ return{k:'hard',t:`낼 수 없는 음 ${any.bad}개`};
+}
 function songs(){
- const q=$('#q').value.trim().toLowerCase(),f=SONGS.filter(s=>!q||(s.t+s.e+s.g).toLowerCase().includes(q));
- $('#songs').innerHTML=f.map(s=>`<button class="song" data-s="${SONGS.indexOf(s)}"><strong>${esc(s.t)}</strong><span>${esc(s.e)} · ${esc(s.g)}</span><span class="ts">${esc(s.ts||'')} 박자</span><em>${esc(s.m.split('\n')[0])}</em></button>`).join('')||`<div class="none">곡집에 “${esc(q)}”이(가) 없어요. 악보의 음을 그대로 위 입력칸에 적으면 탭으로 바꿔 드립니다.</div>`;
+ $('#fType').value=S.type;$('#fKey').value=S.key;$('#fKeyWrap').hidden=S.type[0]==='c';
+ const q=$('#q').value.trim().toLowerCase(),flt=S.sf||'all',RANK={ok:0,shift:1,tech:2,hard:3};
+ const all=SONGS.map((s,i)=>({s,i,f:songFit(s)})),byName=all.filter(x=>!q||(x.s.t+x.s.e+x.s.g).toLowerCase().includes(q));
+ const cnt={all:byName.length,ok:0,shift:0,tech:0};byName.forEach(x=>{cnt[x.f.k==='hard'?'tech':x.f.k]++});
+ document.querySelectorAll('#chips button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.f===flt));b.querySelector('b').textContent=cnt[b.dataset.f]});
+ const f=byName.filter(x=>flt==='all'||(flt==='tech'?(x.f.k==='tech'||x.f.k==='hard'):x.f.k===flt)).sort((a,b)=>RANK[a.f.k]-RANK[b.f.k]||a.i-b.i);
+ $('#songs').innerHTML=f.map(({s,i,f})=>`<button class="song" data-s="${i}"><strong>${esc(s.t)}</strong><span class="fit"><i class="dot ${f.k}"></i>${esc(f.t)}</span><span>${esc(s.e)} · ${esc(s.g)}</span><span class="ts">${esc(s.ts||'')} 박자</span><em>${esc(s.m.split('\n')[0])}</em></button>`).join('')
+  ||`<div class="none">${q?`곡집에 “${esc(q)}”이(가) 없어요.`:'이 조건에 맞는 곡이 없어요. 다른 하모니카나 “전체”를 골라 보세요.'} 악보의 음을 그대로 위 입력칸에 적으면 탭으로 바꿔 드립니다.</div>`;
  $('#ext').innerHTML=`찾는 곡이 없나요? <a href="https://www.google.com/search?q=${encodeURIComponent((q?q+' ':'')+'하모니카 악보 계이름')}" target="_blank" rel="noopener">웹에서 “${esc(q?q+' ':'')}하모니카 악보” 찾아보기</a> — 찾은 계이름이나 숫자보를 위에 붙여 넣으면 내 하모니카용 탭으로 바뀝니다.`;
 }
 
@@ -462,7 +498,7 @@ function play(){
 }
 
 /* 이벤트 */
-$('#key').innerHTML=KEYS.map(k=>`<option>${k[0]}</option>`).join('');
+$('#key').innerHTML=$('#fKey').innerHTML=KEYS.map(k=>`<option>${k[0]}</option>`).join('');
 $('#tonic').innerHTML=TON.map(k=>`<option>${k}</option>`).join('');
 const sync=()=>{$('#type').value=S.type;$('#key').value=S.key;$('#tonic').value=S.tonic;$('#bend').checked=S.bend;$('#ob').checked=S.ob;$('#style').value=S.style;$('#bpm').value=S.bpm;$('#bpmv').textContent=S.bpm};
 sync();
@@ -487,6 +523,9 @@ const loadSong=i=>{if(!SONGS[i])return;stop();S.src=twoBars(SONGS[i].m);S.ts=SON
 $('#songs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)loadSong(+b.dataset.s)});
 const fromHash=()=>{const h=location.hash.match(/^#song-(\d+)$/);if(h)loadSong(+h[1])};addEventListener('hashchange',fromHash);
 $('#q').addEventListener('input',songs);
+$('#fType').addEventListener('change',e=>{S.type=e.target.value;sync();hint();stop();render()});
+$('#fKey').addEventListener('change',e=>{S.key=e.target.value;sync();stop();render()});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.sf=b.dataset.f;save();songs()});
 $('#adv').open=!!S.adv;$('#adv').addEventListener('toggle',()=>{S.adv=$('#adv').open;save()});
 const hint=()=>{$('#harpHint').textContent=S.type==='dia'?'구멍 위쪽을 누르면 불기, 아래쪽을 누르면 들이쉬기 음이 입력됩니다.':S.type[0]==='t'?'구멍을 누르면 그 음이 입력됩니다. 트레몰로는 구멍마다 한 방향이라, 탭에는 구멍 번호만 적습니다(홀수 불기 · 짝수 들이쉬기).':'구멍 위쪽은 불기, 아래쪽은 들이쉬기. Shift를 누른 채 클릭하면 슬라이드 음입니다.'};
 hint();$('#type').addEventListener('change',hint);
