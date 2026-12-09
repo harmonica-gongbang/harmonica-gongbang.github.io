@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>하모니카 공방</title>
+<meta name="claude:search" content="하모니카 악보(탭) 찾기와 만들기 도구. 음이름·계이름·숫자보로 멜로디를 입력하면 10홀 다이아토닉, 크로매틱, 21·24홀 트레몰로(복음) 하모니카의 구멍 번호와 불기·들이쉬기 탭으로 바꿔 주고, 맞는 하모니카 키와 조옮김을 추천하며 소리로 들려준다. 저작권이 끝난 동요·민요 곡집과 하모니카 구멍 지도가 함께 있는 하모니카 타브 악보 변환기.">
+<meta name="description" content="계이름·음이름·숫자보를 하모니카 탭 악보로 바꿔 주는 무료 도구. 10홀 다이아토닉, 크로매틱, 트레몰로 지원, 키 추천과 자동 조옮김, 소리 재생.">
+<meta name="google-adsense-account" content="ca-pub-0000000000000000">
+<script src="ads.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&family=IBM+Plex+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 친절한 악기점 선생님 — 따뜻하고 손에 잡히는 도구
+   IDEA: 하모니카 본체가 곧 악보 — 커버 플레이트, 나무 콤, 구멍 번호
+   PICTURE: 크게 그린 하모니카, 연주하면 구멍이 빨갛게 켜지고 눌러서 입력도 됨
+   COLOUR and TYPE: 금속 은빛 + 배나무 콤 갈색 + 리드 빨강, Black Han Sans 제목 / Plex Sans KR 본문 / Plex Mono 탭 숫자
+   LAYOUT: 상단 작업대(입력·하모니카·탭) → 곡 찾기 → 키 추천·구멍 지도 → 표기법 */
+:root{color-scheme:light dark;--bg:light-dark(#f3efe6,#14151a);--card:light-dark(#fffdf8,#1d1f26);--ink:light-dark(#1d1c1a,#ece8df);--mute:light-dark(#6b665c,#a39e93);--line:light-dark(#ddd6c8,#33363f);--red:light-dark(#c8321f,#ff6b55);--wood:light-dark(#9a6438,#b57a48);--soft:light-dark(#efe7d6,#262932)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Black Han Sans",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(26px,3.4vw,34px)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:auto}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+.logo{font-family:"Black Han Sans";font-size:22px;display:flex;gap:10px;align-items:center}
+.logo i{display:inline-block;width:34px;height:16px;border-radius:4px;background:linear-gradient(#e9ebee,#9aa1aa);box-shadow:inset 0 -6px 0 var(--wood)}
+.top nav{display:flex;flex-wrap:wrap;gap:4px 18px}.top nav a{color:var(--ink);text-decoration:none;padding:10px 0}.top nav a:hover{color:var(--red)}
+</style>
+<header class="top"><a class="logo" href="index.html" style="color:inherit;text-decoration:none"><i></i>하모니카 공방</a>
+<nav><a href="#make">악보 만들기</a><a href="#find">곡 찾기</a><a href="#keys">키 추천·구멍 지도</a><a href="guide.html">입문 가이드</a><a href="about.html">소개</a></nav></header>
+
+<style>
+#make h1{font-size:clamp(32px,4.6vw,50px)}
+.lead{color:var(--mute);max-width:62ch;margin:0 0 22px}
+.bench{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px}
+@media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+textarea{width:100%;min-height:190px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:12px;font-family:"IBM Plex Mono",monospace;font-size:15px;line-height:1.7;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px}
+.chk{flex-direction:row;align-items:center;gap:8px;font-size:15px;color:var(--ink);min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+.shift{display:flex;align-items:center;gap:6px}.shift button{padding:0;width:44px}.shift output{min-width:5.5em;text-align:center;font-weight:600}
+.fig{position:relative;overflow-x:auto;padding:6px 0 2px}
+#harp{display:block;width:100%;min-width:560px;height:auto}
+#harp .hit{cursor:pointer;fill:transparent}#harp .hit:hover{fill:color-mix(in srgb,var(--red) 10%,transparent)}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:14px 0 8px}.stats b{color:var(--ink)}
+.stats .bad b{color:var(--red)}
+.tab{display:flex;flex-direction:column;gap:12px;max-height:520px;overflow:auto;padding:2px}
+.ln{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.c{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;background:var(--soft);padding:6px 4px;min-height:58px;transition:transform .12s}
+.c b{font:600 20px "IBM Plex Mono",monospace;white-space:nowrap}.c small{font-size:12px;color:var(--mute);white-space:nowrap}
+.c.dr b{color:var(--wood)}.c.bend{box-shadow:inset 0 -3px 0 #d79a2b}.c.ob{box-shadow:inset 0 -3px 0 #7d5bd6}
+.c.bad{background:color-mix(in srgb,var(--red) 18%,transparent)}.c.bad b{color:var(--red);font-size:15px}
+.c.rest{background:transparent;border:1px dashed var(--line)}.c.on{background:var(--red);transform:translateY(-3px)}.c.on b,.c.on small{color:#fff}
+.bar{width:2px;background:var(--line);border-radius:2px;margin:0 3px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.acts label{flex-direction:row;align-items:center;gap:8px}input[type=range]{accent-color:var(--red);width:120px}
+details{margin-top:12px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mute)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:15px/1.7 "IBM Plex Mono",monospace;white-space:pre}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px}.legend span::before{content:"";display:inline-block;width:12px;height:4px;margin-right:6px;vertical-align:middle;background:currentColor}
+.ad{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 24px;text-align:center}.ad::before{content:"광고";display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
+.legend .l1{color:#d79a2b}.legend .l2{color:#7d5bd6}.legend .l3{color:var(--red)}
+</style>
+<section class="band" id="make"><div class="wrap">
+<h1>멜로디를 넣으면, 하모니카 탭이 됩니다</h1>
+<p class="lead">음이름(C4 E4 G4), 계이름(도 미 솔), 숫자보(1 3 5) 어느 것으로 적어도 됩니다. 가진 하모니카를 고르면 구멍 번호와 불기·들이쉬기를 정해 드리고, 연주하기 쉬운 조로 옮겨 드려요. 아래 하모니카 그림의 구멍을 눌러서 직접 입력할 수도 있습니다.</p>
+<div class="bench">
+ <div class="panel">
+  <label for="src">멜로디 입력 <span>— 띄어쓰기로 음 구분, | 는 마디, 줄바꿈은 줄바꿈</span></label>
+  <textarea id="src" spellcheck="false"></textarea>
+  <div class="row">
+   <label>하모니카<select id="type"><option value="dia">10홀 다이아토닉</option><option value="chr12">12홀 크로매틱 (C)</option><option value="chr16">16홀 크로매틱 (C)</option><option value="tr21">21홀 트레몰로 (복음)</option><option value="tr24">24홀 트레몰로 (복음)</option></select></label>
+   <label>하모니카 키<select id="key"></select></label>
+   <label>계이름·숫자보의 도 =<select id="tonic"></select></label>
+  </div>
+  <div class="row">
+   <label class="chk"><input type="checkbox" id="bend" checked>벤딩 사용</label>
+   <label class="chk"><input type="checkbox" id="ob">오버블로우 사용</label>
+   <label>표기<select id="style"><option value="num">4 / -4</option><option value="arrow">4↑ / 4↓</option></select></label>
+  </div>
+  <div class="row">
+   <label>조옮김(반음)<span class="shift"><button id="dn" aria-label="반음 내리기">−</button><output id="shv">0</output><button id="up" aria-label="반음 올리기">+</button></span></label>
+   <button class="go" id="fit">가장 쉬운 조로 맞추기</button>
+   <button id="oct">옥타브만 맞추기</button>
+  </div>
+ </div>
+ <div class="panel">
+  <div class="fig"><svg id="harp" role="img" aria-label="하모니카 구멍 그림"></svg></div>
+  <p class="hint" id="harpHint">구멍 위쪽을 누르면 불기, 아래쪽을 누르면 들이쉬기 음이 입력됩니다.</p>
+  <div class="stats" id="stats"></div>
+  <div class="tab" id="tab" aria-live="polite"></div>
+  <div class="legend"><span class="l1">벤딩</span><span class="l2">오버블로우·슬라이드</span><span class="l3">이 하모니카로 낼 수 없는 음</span></div>
+  <div class="acts">
+   <button class="go" id="play">▶ 들어보기</button>
+   <label>빠르기 <input type="range" id="bpm" min="50" max="200" value="100"><output id="bpmv">100</output></label>
+   <button id="copy">탭 복사</button><button id="undo">마지막 음 지우기</button><button id="clear">비우기</button>
+  </div>
+  <details><summary>텍스트 탭 보기</summary><pre id="txt"></pre></details>
+ </div>
+</div>
+</div></section>
+<aside class="ad" data-pos="tool-below" hidden></aside>
+
+<style>
+#find{background:var(--soft)}
+.search{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 18px}
+.search input{flex:1 1 260px;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card)}
+.songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.song{text-align:left;padding:14px 16px;min-height:96px;display:flex;flex-direction:column;gap:4px;border-radius:14px;background:var(--card)}
+.song:hover{border-color:var(--red)}.song strong{font-size:17px}.song span{font-size:13px;color:var(--mute)}
+.song em{font-style:normal;font:600 13px "IBM Plex Mono",monospace;color:var(--wood);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.none{padding:18px;border:1px dashed var(--line);border-radius:14px}
+.none a,.ext a{color:var(--red)}
+.ext{font-size:14px;color:var(--mute);margin-top:16px}
+</style>
+<section class="band" id="find"><div class="wrap">
+<h2>곡 찾기</h2>
+<p class="lead">곡을 누르면 위 작업대에 불러오고, 지금 고른 하모니카에 맞게 조를 자동으로 맞춥니다. 곡집은 저작권이 끝난 민요·동요·고전 선율만 담았어요.</p>
+<div class="search"><input id="q" type="search" placeholder="곡 이름으로 찾기 (예: 별, 크리스마스, 생일)" aria-label="곡 검색"></div>
+<div class="songs" id="songs"></div>
+<p class="ext" id="ext"></p>
+</div></section>
+<aside class="ad" data-pos="songs-below" style="background:var(--soft)" hidden></aside>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.k{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:8px 12px;min-height:60px;border-radius:12px}
+.k strong{font:600 20px "IBM Plex Mono",monospace}.k span{font-size:12px;color:var(--mute)}
+.k.ok{border-color:#4a8f5a}.k.ok span{color:#3f8a52}.k.sel{outline:3px solid var(--red)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;color:var(--mute);font-weight:400;position:sticky;left:0;background:var(--card)}
+thead th{font:600 15px "IBM Plex Mono",monospace}
+</style>
+<section class="band" id="keys"><div class="wrap">
+<div class="two">
+ <div class="panel"><h2>어떤 키 하모니카가 맞을까?</h2><p class="hint" id="keyNote" style="margin:0 0 12px"></p><div class="keys" id="keyList"></div></div>
+ <div class="panel"><h2 id="mapTitle">구멍 지도</h2><p class="hint" style="margin:0 0 10px">구멍마다 낼 수 있는 음입니다. 같은 음이 두 곳에 있으면 앞 음과 가까운 구멍을 고릅니다.</p><div class="scroll"><table id="map"></table></div></div>
+</div>
+</div></section>
+
+<style>
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.g h3{margin:0 0 6px;font-size:17px}.g p{margin:0 0 8px;color:var(--mute)}.g code{font:600 15px "IBM Plex Mono",monospace;color:var(--ink);background:var(--soft);padding:1px 6px;border-radius:6px}
+footer{padding:22px max(5vw,16px);border-top:1px solid var(--line);font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}.fnav{display:flex;flex-wrap:wrap;gap:4px 16px}.fnav a{color:var(--mute);padding:6px 0}
+</style>
+<section class="band" id="guide"><div class="wrap">
+<h2>표기법</h2>
+<div class="g">
+ <div><h3>음 적는 법</h3><p>음이름: <code>C4</code> <code>F#4</code> <code>Bb3</code> (숫자는 옥타브, 가온 도 = C4)</p><p>계이름: <code>도 레 미</code>, 한 옥타브 위는 <code>도+</code>, 아래는 <code>솔-</code></p><p>숫자보: <code>1 2 3</code>, 위 <code>1'</code>, 아래 <code>5,</code>, 쉼표 <code>0</code></p></div>
+ <div><h3>박자 적는 법</h3><p>기본은 한 박입니다. 길이는 콜론으로: <code>G4:2</code>(두 박), <code>E4:0.5</code>(반 박)</p><p>숫자보처럼 <code>-</code> 를 따로 쓰면 앞 음이 한 박 늘어납니다.</p><p>쉼표는 <code>R</code> 또는 <code>0</code>, 마디는 <code>|</code></p></div>
+ <div><h3>탭 읽는 법</h3><p><code>4</code> 4번 구멍 불기, <code>-4</code> 4번 들이쉬기 (↑/↓ 표기도 선택 가능)</p><p><code>-3'</code> 반음 벤딩, <code>-3''</code> 온음 벤딩, <code>4o</code> 오버블로우</p><p>크로매틱: <code>&lt;5</code> 슬라이드 누르고 불기, <code>&lt;-5</code> 누르고 들이쉬기</p><p>처음이라면 <a href="guide.html" style="color:var(--red)">입문 가이드</a>부터 읽어 보세요.</p><p>트레몰로(복음): 구멍 번호만 적습니다. 홀수 <code>9</code>는 불기, 짝수 <code>10</code>은 들이쉬기 (C키 기준 1번 = 낮은 솔 G3)</p></div>
+</div>
+</div></section>
+<footer><span>곡집 선율은 모두 저작권이 끝난 전래·고전 곡이며, 리듬은 연습용으로 단순하게 옮겼습니다. 입력한 멜로디와 설정은 이 브라우저에만 저장됩니다.</span><nav class="fnav"><a href="guide.html">입문 가이드</a><a href="about.html">소개·문의</a><a href="privacy.html">개인정보처리방침</a></nav></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const nm=m=>NN[((m%12)+12)%12]+(Math.floor(m/12)-1);
+const KEYS=[['G',-5],['Ab',-4],['A',-3],['Bb',-2],['B',-1],['C',0],['Db',1],['D',2],['Eb',3],['E',4],['F',5],['F#',6]];
+const TON=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const SOL={'도':0,'레':2,'미':4,'파':5,'솔':7,'라':9,'시':11};
+const SONGS=[
+ {t:'반짝반짝 작은 별',e:'Twinkle Twinkle Little Star',g:'동요 · 프랑스 민요',m:`C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2
+G4 G4 F4 F4 | E4 E4 D4:2 | G4 G4 F4 F4 | E4 E4 D4:2
+C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2`},
+ {t:'떴다 떴다 비행기',e:'Mary Had a Little Lamb',g:'동요 · 미국 민요',m:`E4 D4 C4 D4 | E4 E4 E4:2 | D4 D4 D4:2 | E4 G4 G4:2
+E4 D4 C4 D4 | E4 E4 E4 E4 | D4 D4 E4 D4 | C4:4`},
+ {t:'나비야',e:'Hänschen klein',g:'동요 · 독일 민요',m:`G4 E4 E4:2 | F4 D4 D4:2 | C4 D4 E4 F4 | G4 G4 G4:2
+G4 E4 E4 E4 | F4 D4 D4 D4 | C4 E4 G4 G4 | E4 E4 E4:2
+D4 D4 D4 D4 | D4 E4 F4:2 | E4 E4 E4 E4 | E4 F4 G4:2
+G4 E4 E4:2 | F4 D4 D4:2 | C4 E4 G4 G4 | C4:4`},
+ {t:'생일 축하합니다',e:'Happy Birthday to You',g:'축하곡 · 힐 자매',m:`G4:0.75 G4:0.25 | A4 G4 C5 | B4:2 G4:0.75 G4:0.25 | A4 G4 D5 | C5:2
+G4:0.75 G4:0.25 | G5 E5 C5 | B4 A4:2 | F5:0.75 F5:0.25 | E5 C5 D5 | C5:3`},
+ {t:'환희의 송가',e:'Ode to Joy',g:'클래식 · 베토벤',m:`E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | E4:1.5 D4:0.5 D4:2
+E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4:1.5 C4:0.5 C4:2
+D4 D4 E4 C4 | D4 E4:0.5 F4:0.5 E4 C4 | D4 E4:0.5 F4:0.5 E4 D4 | C4 D4 G3:2
+E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4:1.5 C4:0.5 C4:2`},
+ {t:'징글벨',e:'Jingle Bells',g:'크리스마스 · 피어폰트',m:`E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:0.5 | E4:4
+F4 F4 F4:1.5 F4:0.5 | F4 E4 E4 E4:0.5 E4:0.5 | E4 D4 D4 E4 | D4:2 G4:2
+E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:0.5 | E4:4
+F4 F4 F4 F4 | F4 E4 E4 E4:0.5 E4:0.5 | G4 G4 F4 D4 | C4:4`},
+ {t:'고요한 밤 거룩한 밤',e:'Silent Night',g:'크리스마스 · 그루버',m:`G4:1.5 A4:0.5 G4 E4:3 | G4:1.5 A4:0.5 G4 E4:3
+D5:2 D5 B4:3 | C5:2 C5 G4:3
+A4:2 A4 C5:1.5 B4:0.5 A4 | G4:1.5 A4:0.5 G4 E4:3
+A4:2 A4 C5:1.5 B4:0.5 A4 | G4:1.5 A4:0.5 G4 E4:3
+D5:2 D5 F5:1.5 D5:0.5 B4 | C5:3 E5:3
+C5:1.5 G4:0.5 E4 G4:1.5 F4:0.5 D4 | C4:6`},
+ {t:'런던 다리',e:'London Bridge Is Falling Down',g:'동요 · 영국 민요',m:`G4:1.5 A4:0.5 G4 F4 | E4 F4 G4:2 | D4 E4 F4:2 | E4 F4 G4:2
+G4:1.5 A4:0.5 G4 F4 | E4 F4 G4:2 | D4:2 G4:2 | E4 C4:3`},
+ {t:'자크 형제 (돌림노래)',e:'Frère Jacques',g:'동요 · 프랑스 민요',m:`C5 D5 E5 C5 | C5 D5 E5 C5 | E5 F5 G5:2 | E5 F5 G5:2
+G5:0.5 A5:0.5 G5:0.5 F5:0.5 E5 C5 | G5:0.5 A5:0.5 G5:0.5 F5:0.5 E5 C5 | C5 G4 C5:2 | C5 G4 C5:2`},
+ {t:'클레멘타인',e:'Oh My Darling, Clementine',g:'미국 민요 · 넓고 넓은 바닷가에',m:`C5:0.75 C5:0.25 C5 G4 | E5:0.75 E5:0.25 E5 C5 | C5:0.75 E5:0.25 G5:1.5 G5:0.5 | F5 E5 D5:2
+D5:0.75 E5:0.25 F5:1.5 F5:0.5 | E5 D5 E5 C5 | C5:0.75 E5:0.25 D5:1.5 G4:0.5 | B4 D5 C5:2`},
+ {t:'오 수재너',e:'Oh! Susanna',g:'미국 민요 · 포스터',m:`C4:0.5 D4:0.5 | E4 G4 G4:1.5 A4:0.5 | G4 E4 C4:1.5 D4:0.5 | E4 E4 D4 C4 | D4:3
+C4:0.5 D4:0.5 | E4 G4 G4:1.5 A4:0.5 | G4 E4 C4:1.5 D4:0.5 | E4 E4 D4 D4 | C4:3 R
+F4:2 F4:2 | A4:2 A4 A4 | G4 G4 E4 C4 | D4:3 C4:0.5 D4:0.5
+E4 G4 G4:1.5 A4:0.5 | G4 E4 C4:1.5 D4:0.5 | E4 E4 D4 D4 | C4:4`},
+ {t:'성자들의 행진',e:'When the Saints Go Marching In',g:'영가 · 미국 전래',m:`R C4 E4 F4 | G4:4 | R C4 E4 F4 | G4:4
+R C4 E4 F4 | G4:2 E4:2 | C4:2 E4:2 | D4:4
+R E4 E4 D4 | C4:3 C4 | E4:2 G4:2 | G4 F4:3
+R E4 E4 F4 | G4:2 E4:2 | C4:2 D4:2 | C4:4`}
+];
+
+let S={src:SONGS[0].m,type:'dia',key:'C',tonic:'C',bend:true,ob:false,style:'num',shift:0,bpm:100};
+try{Object.assign(S,JSON.parse(localStorage.getItem('harptab.v1')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('harptab.v1',JSON.stringify(S))}catch(e){}};
+
+/* 입력 해석 */
+function parse(src){
+ const out=[],tp=TON.indexOf(S.tonic),doM=60+Math.max(0,tp);
+ src.split('\n').forEach((line,li)=>{
+  if(li)out.push({k:'br'});
+  for(const tok of line.trim().split(/\s+/).filter(Boolean)){
+   if(tok==='|'){out.push({k:'bar'});continue}
+   if(tok==='-'){const p=[...out].reverse().find(x=>x.k==='n'||x.k==='r');if(p)p.d+=1;continue}
+   const mm=tok.match(/^(.+?)(?::([\d.]+(?:\/\d+)?))?$/);let base=mm[1],d=1;
+   if(mm[2]){d=mm[2].includes('/')?mm[2].split('/').reduce((a,b)=>a/b):parseFloat(mm[2]);if(!(d>0))d=1}
+   if(/^(R|r|0|쉼)$/.test(base)){out.push({k:'r',d});continue}
+   let m=null,a;
+   if(a=base.match(/^([A-Ga-g])([#b♯♭]?)(-?\d)?$/)){m=12*((a[3]===undefined?4:+a[3])+1)+NN.indexOf(a[1].toUpperCase())+(/[#♯]/.test(a[2])?1:/[b♭]/.test(a[2])?-1:0)}
+   else if(a=base.match(/^(도|레|미|파|솔|라|시|[1-7])([#b]?)(['+’]*|[,\-]*)$/)){
+    const deg=SOL[a[1]]??[0,2,4,5,7,9,11][+a[1]-1];
+    m=doM+deg+(a[2]==='#'?1:a[2]==='b'?-1:0)+12*([...a[3]].filter(c=>"'+’".includes(c)).length-[...a[3]].filter(c=>',-'.includes(c)).length)}
+   out.push(m==null?{k:'x',s:tok}:{k:'n',m,d,s:tok});
+  }
+ });
+ return out;
+}
+
+/* 하모니카 음 배치 */
+function harpDef(){
+ if(S.type==='dia'){
+  const k=KEYS.find(x=>x[0]===S.key)[1],B=[60,64,67,72,76,79,84,88,91,96].map(x=>x+k),D=[62,67,71,74,77,81,83,86,89,93].map(x=>x+k),o=[];
+  for(let i=0;i<10;i++){const h=i+1;o.push({m:B[i],h,d:'b',c:0,t:'n'},{m:D[i],h,d:'d',c:0,t:'n'});
+   const hi=Math.max(B[i],D[i]),lo=Math.min(B[i],D[i]);
+   for(let s=1;s<hi-lo;s++)o.push({m:hi-s,h,d:hi===D[i]?'d':'b',c:1+.5*s,t:'bend',n:s,on:S.bend});
+   if([1,4,5,6].includes(h))o.push({m:D[i]+1,h,d:'b',c:3,t:'ob',on:S.ob});
+   if([7,9,10].includes(h))o.push({m:B[i]+1,h,d:'d',c:3,t:'ob',on:S.ob});}
+  return{n:10,B,D,opts:o.filter(x=>x.on!==false),all:o};
+ }
+ if(S.type[0]==='t'){
+  const k=KEYS.find(x=>x[0]===S.key)[1],n=S.type==='tr21'?21:24,bl=[55,60,64,67,72,76,79,84,88,91,96,100],dr=[62,65,69,71,74,77,81,83,86,89,93,95],o=[],B=[],D=[],M=[];
+  for(let i=0;i<n;i++){const b=i%2===0,m=(b?bl[i/2]:dr[(i-1)/2])+k;M.push(m);B.push(b?m:null);D.push(b?null:m);o.push({m,h:i+1,d:b?'b':'d',c:0,t:'n',tr:1})}
+  return{n,B,D,M,opts:o,all:o,tr:1};
+ }
+ const oc=S.type==='chr12'?3:4,base=S.type==='chr12'?60:48,o=[],B=[],D=[];
+ for(let q=0;q<oc;q++)for(let j=0;j<4;j++){const h=q*4+j+1,b=base+12*q+[0,4,7,12][j],d=base+12*q+[2,5,9,11][j];B.push(b);D.push(d);
+  o.push({m:b,h,d:'b',c:0,t:'n'},{m:d,h,d:'d',c:0,t:'n'},{m:b+1,h,d:'b',c:.35,t:'sl'},{m:d+1,h,d:'d',c:.35,t:'sl'});}
+ return{n:oc*4,B,D,opts:o,all:o};
+}
+const byM=opts=>{const g=new Map();for(const o of opts){if(!g.has(o.m))g.set(o.m,[]);g.get(o.m).push(o)}return g};
+const lab=o=>{if(!o)return'?';if(o.tr)return S.style==='arrow'?o.h+(o.d==='d'?'↓':'↑'):String(o.h);let s=(o.t==='sl'?'<':'');
+ if(S.style==='arrow')s+=o.h+(o.d==='d'?'↓':'↑');else s+=(o.d==='d'?'-':'')+o.h;
+ return s+(o.t==='bend'?"'".repeat(o.n):o.t==='ob'?'o':'')};
+
+/* 가장 편한 구멍 고르기 (동적 계획법) */
+function assign(ms,g){
+ const res=new Array(ms.length).fill(null);let seg=[];
+ const flush=()=>{if(!seg.length)return;
+  let prev=g.get(ms[seg[0]]).map(o=>({o,c:o.c,b:null}));const hist=[prev];
+  for(let s=1;s<seg.length;s++){const cur=g.get(ms[seg[s]]).map(o=>{let best=null;for(const p of prev){const c=p.c+o.c+.12*Math.abs(o.h-p.o.h);if(!best||c<best.c)best={o,c,b:p}}return best});hist.push(cur);prev=cur}
+  let p=prev.reduce((a,b)=>b.c<a.c?b:a);for(let s=seg.length-1;s>=0;s--){res[seg[s]]=p.o;p=p.b}seg=[]};
+ ms.forEach((m,i)=>{if(g.has(m))seg.push(i);else flush()});flush();return res;
+}
+function costAt(ms,g,sh){let c=0,bad=0,bend=0;for(const m of ms){const a=g.get(m+sh);if(!a){bad++;continue}const mn=Math.min(...a.map(o=>o.c));c+=mn;if(mn>0)bend++}return{c:c+bad*100,bad,bend}}
+function best(octOnly){
+ const items=parse(S.src),ms=items.filter(x=>x.k==='n').map(x=>x.m);if(!ms.length)return 0;
+ const H=harpDef(),g=byM(H.opts),nat=H.opts.filter(o=>o.t==='n').map(o=>o.m),mid=(Math.min(...nat)+Math.max(...nat))/2,avg=ms.reduce((a,b)=>a+b)/ms.length;
+ let bs=0,bc=Infinity;
+ for(let sh=-24;sh<=24;sh++){if(octOnly&&sh%12)continue;const r=costAt(ms,g,sh);const c=r.c+(sh%12?1.5:0)+.02*Math.abs(sh)+.04*Math.abs(avg+sh-mid);if(c<bc){bc=c;bs=sh}}
+ return bs;
+}
+
+/* 하모니카 그림 */
+function drawHarp(H,act){
+ if(H.tr)return drawTr(H,act);$('#harp').style.minWidth='';
+ const n=H.n,w=58,W=n*w+40,svg=$('#harp');svg.setAttribute('viewBox',`0 0 ${W} 214`);
+ let s=`<defs><linearGradient id="pl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset=".5" stop-color="#b9bfc7"/><stop offset="1" stop-color="#8b929c"/></linearGradient><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08452"/><stop offset="1" stop-color="#7d4f2b"/></linearGradient></defs>`;
+ s+=`<rect x="14" y="80" width="${W-28}" height="56" rx="6" fill="url(#wd)"/>`;
+ s+=`<path d="M10 80 Q12 36 40 34 H${W-40} Q${W-12} 36 ${W-10} 80Z" fill="url(#pl)" stroke="#7b828c"/><path d="M10 136 Q12 180 40 182 H${W-40} Q${W-12} 180 ${W-10} 136Z" fill="url(#pl)" stroke="#7b828c"/>`;
+ s+=`<path d="M40 40 H${W-40}" stroke="#fff" stroke-opacity=".8" stroke-width="2"/><ellipse cx="${W/2}" cy="196" rx="${W/2-30}" ry="6" fill="#000" opacity=".12"/>`;
+ for(let i=0;i<n;i++){const x=20+i*w,on=act&&act.h===i+1,cx=x+w/2,f=on?'var(--red)':'#2a1a10';
+  s+=`<text x="${cx}" y="66" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600" font-size="17" fill="#4b525b">${i+1}</text>`;
+  s+=`<rect x="${x+11}" y="92" width="${w-22}" height="32" rx="5" fill="${f}"/>`;
+  s+=`<text x="${cx}" y="24" text-anchor="middle" font-size="14" fill="${on&&act.d==='b'?'var(--red)':'var(--mute)'}" font-weight="${on&&act.d==='b'?700:400}">${nm(H.B[i])}</text>`;
+  s+=`<text x="${cx}" y="160" text-anchor="middle" font-size="13" fill="#3d434b">${nm(H.D[i])}</text>`;
+  if(on)s+=`<text x="${cx}" y="114" text-anchor="middle" font-size="18" fill="#fff">${act.d==='b'?'↑':'↓'}</text>`;
+  s+=`<rect class="hit" data-h="${i}" data-d="b" x="${x}" y="0" width="${w}" height="108"><title>${i+1}번 불기 ${nm(H.B[i])}</title></rect><rect class="hit" data-h="${i}" data-d="d" x="${x}" y="108" width="${w}" height="106"><title>${i+1}번 들이쉬기 ${nm(H.D[i])}</title></rect>`;}
+ s+=`<text x="${W/2}" y="210" text-anchor="middle" font-size="11" fill="var(--mute)">위: 불기 음 · 아래 판: 들이쉬기 음</text>`;
+ svg.innerHTML=s;
+}
+
+function drawTr(H,act){
+ const n=H.n,w=46,W=n*w+40,svg=$('#harp');svg.style.minWidth=n*36+'px';svg.setAttribute('viewBox',`0 0 ${W} 214`);
+ let s=`<defs><linearGradient id="pl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset=".5" stop-color="#b9bfc7"/><stop offset="1" stop-color="#8b929c"/></linearGradient><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08452"/><stop offset="1" stop-color="#7d4f2b"/></linearGradient></defs>`;
+ s+=`<rect x="14" y="76" width="${W-28}" height="64" rx="6" fill="url(#wd)"/><path d="M10 76 Q12 36 40 34 H${W-40} Q${W-12} 36 ${W-10} 76Z" fill="url(#pl)" stroke="#7b828c"/><path d="M10 140 Q12 180 40 182 H${W-40} Q${W-12} 180 ${W-10} 140Z" fill="url(#pl)" stroke="#7b828c"/><path d="M40 40 H${W-40}" stroke="#fff" stroke-opacity=".8" stroke-width="2"/><ellipse cx="${W/2}" cy="196" rx="${W/2-30}" ry="6" fill="#000" opacity=".12"/>`;
+ for(let i=0;i<n;i++){const x=20+i*w,cx=x+w/2,on=act&&act.h===i+1,b=H.B[i]!=null,f=on?'var(--red)':'#2a1a10';
+  s+=`<text x="${cx}" y="64" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600" font-size="14" fill="${b?'#4b525b':'#7d4f2b'}">${i+1}</text>`;
+  s+=`<rect x="${x+9}" y="84" width="${w-18}" height="20" rx="4" fill="${f}"/><rect x="${x+9}" y="112" width="${w-18}" height="20" rx="4" fill="${f}" opacity=".85"/>`;
+  s+=b?`<text x="${cx}" y="24" text-anchor="middle" font-size="12" fill="${on?'var(--red)':'var(--mute)'}" font-weight="${on?700:400}">${nm(H.M[i])}</text>`:`<text x="${cx}" y="164" text-anchor="middle" font-size="12" fill="${on?'var(--red)':'#3d434b'}" font-weight="${on?700:400}">${nm(H.M[i])}</text>`;
+  if(on)s+=`<text x="${cx}" y="102" text-anchor="middle" font-size="15" fill="#fff">${b?'↑':'↓'}</text>`;
+  s+=`<rect class="hit" data-h="${i}" data-d="${b?'b':'d'}" x="${x}" y="0" width="${w}" height="214"><title>${i+1}번 ${b?'불기':'들이쉬기'} ${nm(H.M[i])}</title></rect>`;}
+ s+=`<text x="${W/2}" y="210" text-anchor="middle" font-size="11" fill="var(--mute)">홀수 구멍(위 음): 불기 · 짝수 구멍(아래 판 음): 들이쉬기</text>`;
+ svg.innerHTML=s;
+}
+
+/* 전체 그리기 */
+let view=[];
+function render(){
+ save();
+ $('#src').value!==S.src&&($('#src').value=S.src);
+ $('#key').disabled=S.type[0]==='c';$('#bend').disabled=$('#ob').disabled=S.type!=='dia';
+ $('#shv').textContent=(S.shift>0?'+':'')+S.shift;
+ const H=harpDef(),g=byM(H.opts),items=parse(S.src),notes=items.filter(x=>x.k==='n'),ms=notes.map(x=>x.m+S.shift),pick=assign(ms,g);
+ let ni=0,lines=[[]],txt=[[]];view=[];
+ for(const it of items){
+  if(it.k==='br'){lines.push([]);txt.push([]);continue}
+  const L=lines[lines.length-1],T=txt[txt.length-1],wd=Math.round(46+Math.min(3,Math.max(0,(it.d||1)-1))*16);
+  if(it.k==='bar'){L.push('<i class="bar"></i>');T.push('|');continue}
+  if(it.k==='x'){L.push(`<div class="c bad" style="width:${wd}px"><b>${esc(it.s)}</b><small>알 수 없음</small></div>`);T.push('?');continue}
+  if(it.k==='r'){view.push({r:1,d:it.d});L.push(`<div class="c rest" data-v="${view.length-1}" style="width:${wd}px"><b>·</b><small>쉼</small></div>`);T.push('.');continue}
+  const o=pick[ni],m=ms[ni];ni++;view.push({m,d:it.d,o});
+  const cls=!o?'bad':o.t==='bend'?'bend':o.t==='ob'||o.t==='sl'?'ob':'';
+  L.push(`<div class="c ${cls} ${o&&o.d==='d'?'dr':''}" data-v="${view.length-1}" style="width:${wd}px" title="${esc(nm(m))}${it.d!==1?' · '+it.d+'박':''}"><b>${esc(o?lab(o):'×')}</b><small>${esc(nm(m))}</small></div>`);
+  T.push(o?lab(o):'('+nm(m)+')');
+ }
+ $('#tab').innerHTML=lines.filter(l=>l.length).map(l=>`<div class="ln">${l.join('')}</div>`).join('')||'<p class="hint">멜로디를 입력하거나 아래 곡집에서 곡을 고르세요.</p>';
+ $('#txt').textContent=txt.map(t=>t.join(' ')).filter(Boolean).join('\n');
+ const bad=pick.filter(x=>!x).length,bn=pick.filter(x=>x&&x.t!=='n').length;
+ const lo=ms.length?nm(Math.min(...ms)):'-',hi=ms.length?nm(Math.max(...ms)):'-';
+ $('#stats').innerHTML=`<span>음 <b>${ms.length}</b>개</span><span>음역 <b>${lo} – ${hi}</b></span>${S.type[0]==='t'?'':`<span>${S.type==='dia'?'벤딩·오버블로우':'슬라이드'} <b>${bn}</b></span>`}<span class="${bad?'bad':''}">낼 수 없는 음 <b>${bad}</b></span>${bad?'<span>→ “가장 쉬운 조로 맞추기”를 눌러 보세요</span>':''}`;
+ drawHarp(H,null);
+ /* 키 추천 */
+ const base=notes.map(x=>x.m+S.shift);
+ if(S.type[0]!=='c'){
+  $('#keyNote').textContent=base.length?'지금 멜로디를 같은 조 그대로(필요하면 옥타브만 옮겨) 키별 '+(S.type==='dia'?'10홀 다이아토닉':'트레몰로')+'으로 불 때 필요한 기술입니다. 누르면 그 키로 바꿉니다.':'멜로디를 입력하면 키별 난이도를 알려 드립니다.';
+  const keep=S.key;const rows=KEYS.map(([k])=>{S.key=k;const gg=byM(harpDef().opts);let r=null;for(const o of [0,-12,12,-24,24]){const x=costAt(base,gg,o);if(!r||x.c<r.c)r={...x,o}}return{k,...r}});S.key=keep;
+  rows.sort((a,b)=>a.bad-b.bad||a.bend-b.bend);
+  $('#keyList').innerHTML=rows.map(r=>`<button class="k ${!r.bad&&!r.bend?'ok':''} ${r.k===S.key?'sel':''}" data-k="${r.k}"><strong>${r.k}</strong><span>${r.bad?'낼 수 없는 음 '+r.bad:r.bend?'벤딩 '+r.bend+'회':S.type==='dia'?'벤딩 없이 가능':'모든 음 가능'}${r.o?' · 옥타브 '+(r.o>0?'↑':'↓'):''}</span></button>`).join('');
+ }else{$('#keyNote').textContent='크로매틱은 슬라이드로 모든 반음을 낼 수 있어 키를 고를 필요가 없고, 음역만 맞으면 됩니다.';$('#keyList').innerHTML=''}
+ /* 구멍 지도 */
+ $('#mapTitle').textContent='구멍 지도 · '+({dia:S.key+' 다이아토닉',chr12:'12홀 크로매틱',chr16:'16홀 크로매틱',tr21:S.key+' 21홀 트레몰로',tr24:S.key+' 24홀 트레몰로'})[S.type];
+ const hs=[...Array(H.n).keys()],cell=(f)=>hs.map(i=>`<td>${f(i+1)}</td>`).join('');
+ const list=(h,t)=>H.all.filter(o=>o.h===h&&o.t===t).sort((a,b)=>b.m-a.m).map(o=>`${lab(o)} ${nm(o.m)}`).join('<br>');
+ let tr=`<thead><tr><th>구멍</th>${hs.map(i=>`<th>${i+1}</th>`).join('')}</tr></thead><tbody><tr><td>불기</td>${cell(h=>H.B[h-1]==null?'':nm(H.B[h-1]))}</tr><tr><td>들이쉬기</td>${cell(h=>H.D[h-1]==null?'':nm(H.D[h-1]))}</tr>`;
+ tr+=H.tr?'':S.type==='dia'?`<tr><td>벤딩</td>${cell(h=>list(h,'bend')||'–')}</tr><tr><td>오버블로우</td>${cell(h=>list(h,'ob')||'–')}</tr>`:`<tr><td>슬라이드</td>${cell(h=>list(h,'sl'))}</tr>`;
+ $('#map').innerHTML=tr+'</tbody>';
+}
+
+/* 곡집 */
+function songs(){
+ const q=$('#q').value.trim().toLowerCase(),f=SONGS.filter(s=>!q||(s.t+s.e+s.g).toLowerCase().includes(q));
+ $('#songs').innerHTML=f.map(s=>`<button class="song" data-s="${SONGS.indexOf(s)}"><strong>${esc(s.t)}</strong><span>${esc(s.e)} · ${esc(s.g)}</span><em>${esc(s.m.split('\n')[0])}</em></button>`).join('')||`<div class="none">곡집에 “${esc(q)}”이(가) 없어요. 악보의 음을 그대로 위 입력칸에 적으면 탭으로 바꿔 드립니다.</div>`;
+ $('#ext').innerHTML=`찾는 곡이 없나요? <a href="https://www.google.com/search?q=${encodeURIComponent((q?q+' ':'')+'하모니카 악보 계이름')}" target="_blank" rel="noopener">웹에서 “${esc(q?q+' ':'')}하모니카 악보” 찾아보기</a> — 찾은 계이름이나 숫자보를 위에 붙여 넣으면 내 하모니카용 탭으로 바뀝니다.`;
+}
+
+/* 소리 */
+let ac=null,live=[],timers=[];
+function tone(m,t,d){const f=440*2**((m-69)/12),g=ac.createGain(),lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.03);g.gain.setValueAtTime(.16,t+Math.max(.04,d-.06));g.gain.linearRampToValueAtTime(0,t+d);
+ for(const [ty,mul,det] of [['square',1,-6],['sawtooth',1,6]]){const o=ac.createOscillator();o.type=ty;o.frequency.value=f*mul;o.detune.value=det;o.connect(lp);o.start(t);o.stop(t+d+.02);live.push(o)}
+ lp.connect(g).connect(ac.destination)}
+function stop(){live.forEach(o=>{try{o.stop()}catch(e){}});live=[];timers.forEach(clearTimeout);timers=[];document.querySelectorAll('.c.on').forEach(c=>c.classList.remove('on'));$('#play').textContent='▶ 들어보기';drawHarp(harpDef(),null)}
+function play(){
+ if(timers.length){stop();return}
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){$('#play').textContent='소리를 낼 수 없는 환경이에요';return}
+ const beat=60/S.bpm,H=harpDef();let t=ac.currentTime+.1,ms=0;
+ view.forEach((v,i)=>{const d=v.d*beat;if(!v.r)tone(v.m,t,d*.95);
+  timers.push(setTimeout(()=>{document.querySelectorAll('.c.on').forEach(c=>c.classList.remove('on'));const el=document.querySelector(`.c[data-v="${i}"]`);if(el){el.classList.add('on');el.scrollIntoView({block:'nearest'})}drawHarp(H,v.o)},ms+100));
+  t+=d;ms+=d*1000});
+ timers.push(setTimeout(stop,ms+200));$('#play').textContent='■ 멈추기';
+}
+
+/* 이벤트 */
+$('#key').innerHTML=KEYS.map(k=>`<option>${k[0]}</option>`).join('');
+$('#tonic').innerHTML=TON.map(k=>`<option>${k}</option>`).join('');
+const sync=()=>{$('#type').value=S.type;$('#key').value=S.key;$('#tonic').value=S.tonic;$('#bend').checked=S.bend;$('#ob').checked=S.ob;$('#style').value=S.style;$('#bpm').value=S.bpm;$('#bpmv').textContent=S.bpm};
+sync();
+$('#src').addEventListener('input',e=>{S.src=e.target.value;render()});
+for(const id of ['type','key','tonic','style'])$('#'+id).addEventListener('change',e=>{S[id]=e.target.value;stop();render()});
+for(const id of ['bend','ob'])$('#'+id).addEventListener('change',e=>{S[id]=e.target.checked;render()});
+$('#bpm').addEventListener('input',e=>{S.bpm=+e.target.value;$('#bpmv').textContent=S.bpm;save()});
+$('#up').addEventListener('click',()=>{S.shift=Math.min(24,S.shift+1);render()});
+$('#dn').addEventListener('click',()=>{S.shift=Math.max(-24,S.shift-1);render()});
+$('#fit').addEventListener('click',()=>{S.shift=best(false);render()});
+$('#oct').addEventListener('click',()=>{S.shift=best(true);render()});
+$('#play').addEventListener('click',play);
+$('#copy').addEventListener('click',async()=>{const t=$('#txt').textContent;try{await navigator.clipboard.writeText(t);$('#copy').textContent='복사됨 ✓'}catch(e){$('#txt').closest('details').open=true;$('#copy').textContent='아래 텍스트를 선택해 복사하세요'}setTimeout(()=>$('#copy').textContent='탭 복사',2000)});
+$('#undo').addEventListener('click',()=>{S.src=S.src.replace(/\s*\S+\s*$/,'');render()});
+$('#clear').addEventListener('click',()=>{S.src='';S.shift=0;stop();render();$('#src').focus()});
+$('#harp').addEventListener('click',e=>{const r=e.target.closest('.hit');if(!r)return;const H=harpDef(),h=+r.dataset.h,d=r.dataset.d,m=H.tr?H.M[h]:(d==='b'?H.B:H.D)[h]+(e.shiftKey&&S.type[0]==='c'?1:0);
+ S.src=(S.src.replace(/\s+$/,'')+' '+nm(m-S.shift)).trim();render();
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();tone(m,ac.currentTime+.02,.4)}catch(err){}
+ drawHarp(H,{h:h+1,d})});
+$('#keyList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;S.key=b.dataset.k;S.shift=best(true);sync();render()});
+const loadSong=i=>{if(!SONGS[i])return;stop();S.src=SONGS[i].m;S.shift=0;S.shift=best(false);render();$('#make').scrollIntoView({behavior:'smooth'})};
+$('#songs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)loadSong(+b.dataset.s)});
+const fromHash=()=>{const h=location.hash.match(/^#song-(\d+)$/);if(h)loadSong(+h[1])};addEventListener('hashchange',fromHash);
+$('#q').addEventListener('input',songs);
+const hint=()=>{$('#harpHint').textContent=S.type==='dia'?'구멍 위쪽을 누르면 불기, 아래쪽을 누르면 들이쉬기 음이 입력됩니다.':S.type[0]==='t'?'구멍을 누르면 그 음이 입력됩니다. 트레몰로는 구멍마다 한 방향이라, 탭에는 구멍 번호만 적습니다(홀수 불기 · 짝수 들이쉬기).':'구멍 위쪽은 불기, 아래쪽은 들이쉬기. Shift를 누른 채 클릭하면 슬라이드 음입니다.'};
+hint();$('#type').addEventListener('change',hint);
+try{if(!localStorage.getItem('harptab.v1'))S.shift=best(false)}catch(e){S.shift=best(false)}
+render();songs();fromHash();
+}
+</script>
+</body>
+</html>

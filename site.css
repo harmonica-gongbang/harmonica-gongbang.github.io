@@ -1,0 +1,31 @@
+/* 가이드·소개·개인정보처리방침 공용 스타일 (index.html과 같은 색·글꼴) */
+:root{color-scheme:light dark;--bg:light-dark(#f3efe6,#14151a);--card:light-dark(#fffdf8,#1d1f26);--ink:light-dark(#1d1c1a,#ece8df);--mute:light-dark(#6b665c,#a39e93);--line:light-dark(#ddd6c8,#33363f);--red:light-dark(#c8321f,#ff6b55);--wood:light-dark(#9a6438,#b57a48);--soft:light-dark(#efe7d6,#262932)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Black Han Sans",sans-serif;font-weight:400;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,48px);margin:0 0 .3em}
+h2{font-size:clamp(24px,3vw,30px);margin:2em 0 .5em}
+h3{font-size:18px;margin:1.6em 0 .3em}
+a{color:var(--red)}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+.logo{font-family:"Black Han Sans",sans-serif;font-size:22px;display:flex;gap:10px;align-items:center;color:var(--ink);text-decoration:none}
+.logo i{display:inline-block;width:34px;height:16px;border-radius:4px;background:linear-gradient(#e9ebee,#9aa1aa);box-shadow:inset 0 -6px 0 var(--wood)}
+.top nav{display:flex;flex-wrap:wrap;gap:4px 18px}.top nav a{color:var(--ink);text-decoration:none;padding:10px 0}.top nav a:hover,.top nav a[aria-current]{color:var(--red)}
+main{max-width:760px;margin:auto;padding:clamp(28px,5vw,56px) max(5vw,16px)}
+.lead{color:var(--mute);font-size:18px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 16px;padding:12px 0;border-block:1px solid var(--line);margin:24px 0;font-size:15px}
+.toc a{text-decoration:none;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--soft)}
+.scroll{overflow-x:auto}
+code,.tab{font:600 16px "IBM Plex Mono",monospace;background:var(--soft);padding:2px 7px;border-radius:6px;white-space:nowrap}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:18px 0}
+.box p{margin:.3em 0}
+ol li,ul li{margin:.35em 0}
+.ad{margin:32px 0;text-align:center}.ad::before{content:"광고";display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
+footer{padding:22px max(5vw,16px);border-top:1px solid var(--line);font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 16px}footer a{color:var(--mute)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
