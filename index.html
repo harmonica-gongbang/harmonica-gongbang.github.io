@@ -63,13 +63,17 @@ select{min-height:44px;border:1px solid var(--line);border-radius:10px;backgroun
 .stats .bad b{color:var(--red)}
 .tab{display:flex;flex-direction:column;gap:12px;max-height:520px;overflow:auto;padding:2px}
 .ln{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
-.c{flex:none;max-width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;background:var(--soft);padding:6px 4px;min-height:58px;transition:transform .12s}
+.c{flex:none;max-width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;background:var(--soft);padding:6px 4px;min-height:68px;position:relative;padding-top:16px;transition:transform .12s}
 .c b{font:600 20px "IBM Plex Mono",monospace;white-space:nowrap}.c small{font-size:12px;color:var(--mute);white-space:nowrap}
 .c.dr b{color:var(--wood)}.c.bend{box-shadow:inset 0 -3px 0 #d79a2b}.c.ob{box-shadow:inset 0 -3px 0 #7d5bd6}
 .c.bad{background:color-mix(in srgb,var(--red) 18%,transparent)}.c.bad b{color:var(--red);font-size:15px}
-.c.rest{background:transparent;border:1px dashed var(--line)}.c.on{background:var(--red);transform:translateY(-3px)}.c.on b,.c.on small{color:#fff}
+.c.rest{background:transparent!important;border:1px dashed var(--line)}.c.on{background:var(--red);transform:translateY(-3px)}.c.on b,.c.on small{color:#fff}
 .ms{display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
-.c.xs{padding:6px 0}.c.xs b{font-size:13px}.c.xs small{font-size:10px}
+.c .du{position:absolute;top:4px;left:0;right:0;text-align:center;font:600 11px/1 "IBM Plex Sans KR",sans-serif;font-style:normal;color:var(--mute);letter-spacing:-.02em}
+.c.short{background:color-mix(in srgb,var(--soft) 55%,var(--card))}.c.short .du{color:var(--wood)}
+.c.long .du{color:var(--ink)}
+.c.on .du{color:#fff}
+.c.xs{padding:16px 0 6px}.c.xs b{font-size:13px}.c.xs small{font-size:10px}
 .bar{width:2px;background:var(--line);border-radius:2px;margin:0 3px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
 .acts label{flex-direction:row;align-items:center;gap:8px}input[type=range]{accent-color:var(--red);width:120px}
@@ -349,6 +353,10 @@ function showHoles(lo,hi,smooth){
 
 /* 탭 줄: 마디 단위로 묶어서, 줄이 넘칠 때 마디 중간이 아니라 마디 사이에서 넘어가게 */
 const BAR='\u0001';
+/* 박자 표시: ½박, 1박, 1½박 … 아주 좁은 칸은 '박' 생략 */
+const FR={0.25:'¼',0.5:'½',0.75:'¾'};
+function durLab(d,wd){const w=Math.floor(d+1e-9),f=Math.round((d-w)*4)/4;const t=(w?String(w):'')+(FR[f]||(f?'+'+f:''))||'0';return wd<34?t:t+'박'}
+const durCls=d=>d<1?' short':d>=2?' long':'';
 function measures(l){const out=[];let cur=[];const fl=()=>{if(cur.length)out.push(`<span class="ms">${cur.join('')}</span>`);cur=[]};
  for(const x of l){if(x===BAR){fl();out.push('<i class="bar"></i>')}else cur.push(x)}fl();return out.join('')}
 /* 박자표: 곡에 적힌 값이 있으면 쓰고, 직접 입력한 멜로디는 마디 길이로 짐작 */
@@ -383,11 +391,11 @@ function render(){
   if(it.k==='br'){lines.push([]);txt.push([]);continue}
   const L=lines[lines.length-1],T=txt[txt.length-1],wd=Math.max(16,Math.round((it.d||1)*P-GAP)),xs=wd<34?' xs':'';
   if(it.k==='bar'){L.push(BAR);T.push('|');continue}
-  if(it.k==='x'){L.push(`<div class="c bad${xs}" style="width:${wd}px"><b>${esc(it.s)}</b><small>알 수 없음</small></div>`);T.push('?');continue}
-  if(it.k==='r'){view.push({r:1,d:it.d});L.push(`<div class="c rest${xs}" data-v="${view.length-1}" style="width:${wd}px"><b>·</b><small>쉼</small></div>`);T.push('.');continue}
+  if(it.k==='x'){L.push(`<div class="c bad${xs}" style="width:${wd}px"><i class="du">${durLab(it.d||1,wd)}</i><b>${esc(it.s)}</b><small>알 수 없음</small></div>`);T.push('?');continue}
+  if(it.k==='r'){view.push({r:1,d:it.d});L.push(`<div class="c rest${xs}${durCls(it.d)}" data-v="${view.length-1}" style="width:${wd}px"><i class="du">${durLab(it.d,wd)}</i><b>·</b><small>쉼</small></div>`);T.push('.');continue}
   const o=pick[ni],m=ms[ni];ni++;view.push({m,d:it.d,o});
   const cls=!o?'bad':o.t==='bend'?'bend':o.t==='ob'||o.t==='sl'?'ob':'';
-  L.push(`<div class="c ${cls}${xs} ${o&&o.d==='d'?'dr':''}" data-v="${view.length-1}" style="width:${wd}px" title="${esc(nm(m))}${it.d!==1?' · '+it.d+'박':''}"><b>${esc(o?lab(o):'×')}</b><small>${esc(nm(m))}</small></div>`);
+  L.push(`<div class="c ${cls}${xs}${durCls(it.d)} ${o&&o.d==='d'?'dr':''}" data-v="${view.length-1}" style="width:${wd}px" title="${esc(nm(m))}${it.d!==1?' · '+it.d+'박':''}"><i class="du">${durLab(it.d,wd)}</i><b>${esc(o?lab(o):'×')}</b><small>${esc(nm(m))}</small></div>`);
   T.push(o?lab(o):'('+nm(m)+')');
  }
  $('#tab').innerHTML=lines.filter(l=>l.length).map(l=>`<div class="ln">${measures(l)}</div>`).join('')||'<p class="hint">멜로디를 입력하거나 아래 곡집에서 곡을 고르세요.</p>';
