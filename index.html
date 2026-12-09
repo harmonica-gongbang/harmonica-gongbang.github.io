@@ -18,7 +18,7 @@
    LAYOUT: 상단 작업대(입력·하모니카·탭) → 곡 찾기 → 키 추천·구멍 지도 → 표기법 */
 :root{color-scheme:light dark;--bg:light-dark(#f3efe6,#14151a);--card:light-dark(#fffdf8,#1d1f26);--ink:light-dark(#1d1c1a,#ece8df);--mute:light-dark(#6b665c,#a39e93);--line:light-dark(#ddd6c8,#33363f);--red:light-dark(#c8321f,#ff6b55);--wood:light-dark(#9a6438,#b57a48);--soft:light-dark(#efe7d6,#262932)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Black Han Sans",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
 h2{font-size:clamp(26px,3.4vw,34px)}
@@ -45,7 +45,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
 <style>
 #make h1{font-size:clamp(32px,4.6vw,50px)}
 .lead{color:var(--mute);max-width:62ch;margin:0 0 22px}
-.bench{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px}
+.bench{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
 @media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 textarea{width:100%;min-height:190px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:12px;font-family:"IBM Plex Mono",monospace;font-size:15px;line-height:1.7;resize:vertical}
@@ -72,6 +72,10 @@ select{min-height:44px;border:1px solid var(--line);border-radius:10px;backgroun
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
 .acts label{flex-direction:row;align-items:center;gap:8px}input[type=range]{accent-color:var(--red);width:120px}
 details{margin-top:12px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mute)}
+.lbl{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.panel .hint code{font:600 13px "IBM Plex Mono",monospace;background:var(--soft);padding:1px 5px;border-radius:5px}
+.adv{margin-top:16px;border-top:1px solid var(--line);padding-top:4px}.adv summary{gap:8px;font-weight:600;color:var(--ink)}
+.adv summary span{font-weight:400;color:var(--mute);font-size:14px}.adv[open] summary span{display:none}
 pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:15px/1.7 "IBM Plex Mono",monospace;white-space:pre}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px}.legend span::before{content:"";display:inline-block;width:12px;height:4px;margin-right:6px;vertical-align:middle;background:currentColor}
 .ad{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 24px;text-align:center}.ad::before{content:"광고";display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
@@ -79,26 +83,31 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 </style>
 <section class="band" id="make"><div class="wrap">
 <h1>멜로디를 넣으면, 하모니카 탭이 됩니다</h1>
-<p class="lead">음이름(C4 E4 G4), 계이름(도 미 솔), 숫자보(1 3 5) 어느 것으로 적어도 됩니다. 가진 하모니카를 고르면 구멍 번호와 불기·들이쉬기를 정해 드리고, 연주하기 쉬운 조로 옮겨 드려요. 아래 하모니카 그림의 구멍을 눌러서 직접 입력할 수도 있습니다.</p>
+<p class="lead">멜로디를 적고 내 하모니카를 고르면, 몇 번 구멍을 불고 들이쉴지 알려 드려요. 아래 <a href="#find" style="color:var(--red)">곡 찾기</a>에서 곡을 골라도 됩니다.</p>
 <div class="bench">
  <div class="panel">
-  <label for="src">멜로디 입력 <span>— 띄어쓰기로 음 구분, | 는 마디, 줄바꿈은 줄바꿈</span></label>
-  <textarea id="src" spellcheck="false"></textarea>
+  <label for="src" class="lbl">멜로디</label>
+  <textarea id="src" spellcheck="false" placeholder="예) 도 도 솔 솔 라 라 솔"></textarea>
+  <p class="hint">도레미, C4 E4 G4, 1 3 5 중 편한 방식으로 띄어 쓰세요. 길게 끄는 음은 <code>솔:2</code>처럼 박자를 붙입니다.</p>
   <div class="row">
-   <label>하모니카<select id="type"><option value="dia">10홀 다이아토닉</option><option value="chr12">12홀 크로매틱 (C)</option><option value="chr16">16홀 크로매틱 (C)</option><option value="tr21">21홀 트레몰로 (복음)</option><option value="tr24">24홀 트레몰로 (복음)</option></select></label>
-   <label>하모니카 키<select id="key"></select></label>
-   <label>계이름·숫자보의 도 =<select id="tonic"></select></label>
+   <label>내 하모니카<select id="type"><option value="dia">10홀 다이아토닉</option><option value="chr12">12홀 크로매틱 (C)</option><option value="chr16">16홀 크로매틱 (C)</option><option value="tr21">21홀 트레몰로 (복음)</option><option value="tr24">24홀 트레몰로 (복음)</option></select></label>
+   <label id="keyWrap">키<select id="key"></select></label>
+   <button class="go" id="fit">연주하기 쉽게 맞추기</button>
   </div>
-  <div class="row">
-   <label class="chk"><input type="checkbox" id="bend" checked>벤딩 사용</label>
-   <label class="chk"><input type="checkbox" id="ob">오버블로우 사용</label>
-   <label>표기<select id="style"><option value="num">4 / -4</option><option value="arrow">4↑ / 4↓</option></select></label>
-  </div>
-  <div class="row">
-   <label>조옮김(반음)<span class="shift"><button id="dn" aria-label="반음 내리기">−</button><output id="shv">0</output><button id="up" aria-label="반음 올리기">+</button></span></label>
-   <button class="go" id="fit">가장 쉬운 조로 맞추기</button>
-   <button id="oct">옥타브만 맞추기</button>
-  </div>
+  <details class="adv" id="adv"><summary>고급 설정<span id="advSum"></span></summary>
+   <div class="row">
+    <label>조옮김(반음)<span class="shift"><button id="dn" aria-label="반음 내리기">−</button><output id="shv">0</output><button id="up" aria-label="반음 올리기">+</button></span></label>
+    <button id="oct">옥타브만 맞추기</button>
+   </div>
+   <div class="row">
+    <label>계이름 기준음 (도 =)<select id="tonic"></select></label>
+    <label>탭 표기<select id="style"><option value="num">4 / -4</option><option value="arrow">4↑ / 4↓</option></select></label>
+   </div>
+   <div class="row" id="techRow">
+    <label class="chk"><input type="checkbox" id="bend" checked>벤딩 사용</label>
+    <label class="chk"><input type="checkbox" id="ob">오버블로우 사용</label>
+   </div>
+  </details>
  </div>
  <div class="panel">
   <div class="fig"><svg id="harp" role="img" aria-label="하모니카 구멍 그림"></svg></div>
@@ -331,7 +340,9 @@ let view=[];
 function render(){
  save();
  $('#src').value!==S.src&&($('#src').value=S.src);
- $('#key').disabled=S.type[0]==='c';$('#bend').disabled=$('#ob').disabled=S.type!=='dia';
+ $('#keyWrap').hidden=S.type[0]==='c';$('#techRow').hidden=S.type!=='dia';
+ const sum=[];if(S.shift)sum.push('조옮김 '+(S.shift>0?'+':'')+S.shift);if(S.type==='dia'&&!S.bend)sum.push('벤딩 끔');if(S.type==='dia'&&S.ob)sum.push('오버블로우 켬');if(S.tonic!=='C')sum.push('도='+S.tonic);if(S.style!=='num')sum.push('↑↓ 표기');
+ $('#advSum').textContent=sum.length?'· '+sum.join(' · '):'';
  $('#shv').textContent=(S.shift>0?'+':'')+S.shift;
  const H=harpDef(),g=byM(H.opts),items=parse(S.src),notes=items.filter(x=>x.k==='n'),ms=notes.map(x=>x.m+S.shift),pick=assign(ms,g);
  let ni=0,lines=[[]],txt=[[]];view=[];
@@ -419,6 +430,7 @@ const loadSong=i=>{if(!SONGS[i])return;stop();S.src=SONGS[i].m;S.shift=0;S.shift
 $('#songs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)loadSong(+b.dataset.s)});
 const fromHash=()=>{const h=location.hash.match(/^#song-(\d+)$/);if(h)loadSong(+h[1])};addEventListener('hashchange',fromHash);
 $('#q').addEventListener('input',songs);
+$('#adv').open=!!S.adv;$('#adv').addEventListener('toggle',()=>{S.adv=$('#adv').open;save()});
 const hint=()=>{$('#harpHint').textContent=S.type==='dia'?'구멍 위쪽을 누르면 불기, 아래쪽을 누르면 들이쉬기 음이 입력됩니다.':S.type[0]==='t'?'구멍을 누르면 그 음이 입력됩니다. 트레몰로는 구멍마다 한 방향이라, 탭에는 구멍 번호만 적습니다(홀수 불기 · 짝수 들이쉬기).':'구멍 위쪽은 불기, 아래쪽은 들이쉬기. Shift를 누른 채 클릭하면 슬라이드 음입니다.'};
 hint();$('#type').addEventListener('change',hint);
 try{if(!localStorage.getItem('harptab.v1'))S.shift=best(false)}catch(e){S.shift=best(false)}
