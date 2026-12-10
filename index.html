@@ -129,9 +129,10 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
    <div class="pad-top"><span class="pad-oct"><button type="button" data-o="-1" title="옥타브 내리기 (Z)" aria-label="옥타브 내리기">▼</button><b id="padOct">가운데</b><button type="button" data-o="1" title="옥타브 올리기 (X)" aria-label="옥타브 올리기">▲</button></span>
     <span class="pad-dur" role="group" aria-label="음 길이" id="padDur"></span></div>
    <div class="piano" id="piano"></div>
+   <div class="mpiano-wrap"><div class="mpiano" id="mpiano" aria-label="건반 (좌우로 밀어 옥타브 이동)"></div><p class="mswipe">◀ 좌우로 밀어서 다른 옥타브 ▶</p></div>
    <div class="pad-acts"><button type="button" data-a="rest" title="쉼표 (Space)">쉼표</button><button type="button" data-a="bar" title="마디선 (/)">마디선 |</button><button type="button" data-a="br" title="줄바꿈 (Enter)">줄바꿈</button><button type="button" data-a="back" title="앞 음 지우기 (Backspace)">⌫ 지우기</button>
     <label class="pad-auto"><input type="checkbox" id="padAuto" checked> 마디선 자동</label></div>
-   <p class="pad-help" id="padHelp">건반을 한 번 누르면 키보드로도 입력돼요 · <kbd>A</kbd>~<kbd>K</kbd> 흰건반 · <kbd>W</kbd><kbd>E</kbd><kbd>T</kbd><kbd>Y</kbd><kbd>U</kbd> 검은건반 · <kbd>Z</kbd>/<kbd>X</kbd> 옥타브 · <kbd>1</kbd>~<kbd>8</kbd> 길이 · <kbd>Space</kbd> 쉼표 · <kbd>/</kbd> 마디선 · <kbd>Enter</kbd> 줄바꿈 · <kbd>Backspace</kbd> 지우기</p>
+   <p class="pad-help pc-only" id="padHelp">건반을 한 번 누르면 키보드로도 입력돼요 · <kbd>A</kbd>~<kbd>K</kbd> 흰건반 · <kbd>W</kbd><kbd>E</kbd><kbd>T</kbd><kbd>Y</kbd><kbd>U</kbd> 검은건반 · <kbd>Z</kbd>/<kbd>X</kbd> 옥타브 · <kbd>1</kbd>~<kbd>8</kbd> 길이 · <kbd>Space</kbd> 쉼표 · <kbd>/</kbd> 마디선 · <kbd>Enter</kbd> 줄바꿈 · <kbd>Backspace</kbd> 지우기</p>
   </div>
   <div class="row">
    <label>내 하모니카<select id="type"><option value="dia">10홀 다이아토닉</option><option value="chr12">12홀 크로매틱 (C)</option><option value="chr16">16홀 크로매틱 (C)</option><option value="tr21">21홀 트레몰로 (복음)</option><option value="tr24">24홀 트레몰로 (복음)</option></select></label>
@@ -286,6 +287,20 @@ thead th{font:600 15px "IBM Plex Mono",monospace}
 .piano button.hit{background:color-mix(in srgb,var(--red) 25%,#fffdf8)}.piano .bk.hit{background:var(--red)}
 .piano button.np{color:color-mix(in srgb,var(--ink) 35%,transparent)}.piano .bk.np{color:#8f857b}
 .piano button.np::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red);order:9;margin-top:2px}
+.mpiano-wrap{display:none}
+.mpiano{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:0 0 10px 10px;overscroll-behavior-x:contain}
+.mpiano::-webkit-scrollbar{display:none}
+.mpiano button,.pad button{-webkit-tap-highlight-color:transparent}
+.mpiano .oct{position:relative;flex:0 0 100%;display:flex;height:170px;scroll-snap-align:start;scroll-snap-stop:always}
+.mpiano .wk{flex:1;min-height:0;height:100%;padding:0 0 10px;border:1px solid var(--line);border-left-width:0;border-radius:0 0 8px 8px;background:#fffdf8;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;font-size:18px;color:var(--ink);touch-action:pan-x}
+.mpiano .oct:first-child .wk:first-child{border-left-width:1px}
+.mpiano .bk{position:absolute;top:0;z-index:2;width:9.5%;height:55%;min-height:0;padding:0 0 6px;border:0;border-radius:0 0 6px 6px;background:#2b2622;color:#f4ede3;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:12px;touch-action:pan-x}
+.mpiano small{font-size:10px;opacity:.6;font-family:"IBM Plex Mono",monospace}
+.mpiano button.hit{background:color-mix(in srgb,var(--red) 25%,#fffdf8)}.mpiano .bk.hit{background:var(--red)}
+.mpiano button.np{color:color-mix(in srgb,var(--ink) 35%,transparent)}.mpiano .bk.np{color:#8f857b}
+.mpiano button.np::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red);order:9;margin-top:2px}
+.mswipe{margin:6px 0 0;text-align:center;font-size:12px;color:var(--mute)}
+@media (max-width:700px),(pointer:coarse){.piano{display:none}.mpiano-wrap{display:block}.pc-only{display:none}.pad-dur{width:100%}.pad-dur button{flex:1;min-width:0;min-height:44px}.pad-acts button{min-height:44px}.pad-oct button{width:44px;min-height:40px}}
 .pad-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
 .pad-auto{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;font-size:14px!important;color:var(--ink)!important;margin-left:auto}
 .pad-help{margin:8px 0 0;font-size:12px;color:var(--mute);line-height:1.8}
@@ -1297,6 +1312,10 @@ const PSOL=['도','도#','레','레#','미','파','파#','솔','솔#','라','라
 const PKEYS=[[0,'a'],[1,'w'],[2,'s'],[3,'e'],[4,'d'],[5,'f'],[6,'t'],[7,'g'],[8,'y'],[9,'h'],[10,'u'],[11,'j'],[12,'k']];
 const PWHITE=[0,2,4,5,7,9,11,12];
 const padTok=d=>{const t=d+12*(PAD.oct-4),o=Math.floor(t/12);return PSOL[((t%12)+12)%12]+(o>0?"'".repeat(o):o<0?','.repeat(-o):'')};
+const padTokT=t=>{const o=Math.floor(t/12);return PSOL[((t%12)+12)%12]+(o>0?"'".repeat(o):o<0?','.repeat(-o):'')};
+const padMidiT=t=>60+Math.max(0,TON.indexOf(S.tonic))+t;
+const padMobile=()=>matchMedia('(max-width:700px),(pointer:coarse)').matches;
+function padScrollTo(o,smooth=true){const mp=$('#mpiano'),g=mp&&mp.querySelector(`.oct[data-o="${o}"]`);if(!g||!padMobile())return;mp.scrollTo({left:g.offsetLeft-mp.offsetLeft-mp.clientLeft,behavior:smooth?'smooth':'auto'})}
 const padMidi=d=>60+Math.max(0,TON.indexOf(S.tonic))+d+12*(PAD.oct-4);
 function padDraw(){
  const pn=$('#piano');if(!pn)return;
@@ -1307,6 +1326,15 @@ function padDraw(){
    PKEYS.map(([d,k])=>PWHITE.includes(d)?'':`<button type="button" class="bk" data-d="${d}" style="left:calc(${(PWHITE.filter(w=>w<d).length)*12.5}% - 4%)"><b></b><kbd>${k.toUpperCase()}</kbd></button>`).join('');
   $('#padDur').innerHTML=PDUR.map(([v,l,k])=>`<button type="button" data-v="${v}" title="${l}박 (${k})">${l}<small>박</small></button>`).join('');
  }
+ const mp=$('#mpiano');
+ if(mp&&!mp.children.length){
+  mp.innerHTML=[2,3,4,5,6].map(o=>`<div class="oct" data-o="${o}">`+PKEYS.filter(([d])=>d<12).map(([d])=>PWHITE.includes(d)?`<button type="button" class="wk" data-t="${d+12*(o-4)}"><b></b><small></small></button>`:'').join('')+
+   PKEYS.filter(([d])=>d<12&&!PWHITE.includes(d)).map(([d])=>`<button type="button" class="bk" data-t="${d+12*(o-4)}" style="left:calc(${PWHITE.filter(w=>w<d).length*100/7}% - 4.75%)"><b></b></button>`).join('')+'</div>').join('');
+  requestAnimationFrame(()=>padScrollTo(PAD.oct,false));
+ }
+ if(mp)mp.querySelectorAll('[data-t]').forEach(b=>{const t=+b.dataset.t,m=padMidiT(t),can=ok.has(m+S.shift);
+  b.querySelector('b').textContent=padTokT(t);b.querySelector('small')&&(b.querySelector('small').textContent=nm(m));
+  b.classList.toggle('np',!can);b.title=`${padTokT(t)} (${nm(m)})${can?'':' · 이 하모니카로는 낼 수 없는 음'}`});
  pn.querySelectorAll('[data-d]').forEach(b=>{const d=+b.dataset.d,m=padMidi(d),can=ok.has(m+S.shift);
   b.querySelector('b').textContent=padTok(d);const sm=b.querySelector('small');if(sm)sm.textContent=nm(m);
   b.classList.toggle('np',!can);b.title=`${padTok(d)} (${nm(m)})${can?'':' · 이 하모니카로는 낼 수 없는 음'}`});
@@ -1337,10 +1365,13 @@ function padBack(){
 function padPlay(m,btn){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();tone(m+S.shift,ac.currentTime+.02,.35)}catch(err){}
  if(btn){btn.classList.add('hit');setTimeout(()=>btn.classList.remove('hit'),160)}}
 function padNote(d){const btn=$('#piano').querySelector(`[data-d="${d}"]`);padPlay(padMidi(d),btn);padIns(padTok(d)+(PAD.dur===1?'':':'+PAD.dur),true)}
-function padOctave(n){PAD.oct=Math.max(2,Math.min(6,PAD.oct+n));padDraw()}
-$('#pad').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()}); // 입력칸 커서 유지
-$('#pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#pad').focus();
+function padOctave(n){PAD.oct=Math.max(2,Math.min(6,PAD.oct+n));padDraw();padScrollTo(PAD.oct)}
+{let st=0;$('#mpiano').addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const mp=$('#mpiano'),i=Math.round(mp.scrollLeft/Math.max(1,mp.clientWidth)),o=2+Math.max(0,Math.min(4,i));if(o!==PAD.oct){PAD.oct=o;padDraw()}},80)})}
+addEventListener('resize',()=>padScrollTo(PAD.oct,false));
+$('#pad').addEventListener('mousedown',e=>{if(e.target.closest('button')&&!padMobile())e.preventDefault()}); // 입력칸 커서 유지
+$('#pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(!padMobile())$('#pad').focus({preventScroll:true});
  if(b.dataset.d!=null)padNote(+b.dataset.d);
+ else if(b.dataset.t!=null){const t=+b.dataset.t;padPlay(padMidiT(t),b);padIns(padTokT(t)+(PAD.dur===1?'':':'+PAD.dur),true)}
  else if(b.dataset.v){PAD.dur=+b.dataset.v;padDraw()}
  else if(b.dataset.o)padOctave(+b.dataset.o);
  else if(b.dataset.a==='rest')padIns('R'+(PAD.dur===1?'':':'+PAD.dur),true);
