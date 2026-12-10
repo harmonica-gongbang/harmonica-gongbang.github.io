@@ -271,7 +271,7 @@ thead th{font:600 15px "IBM Plex Mono",monospace}
  </div>
  <div class="conv-body" data-p="sheet" hidden>
   <div class="conv-row"><label class="filebtn go" id="sheetPick">악보 사진·PDF 고르기<input type="file" id="sheetFile" accept="image/png,image/jpeg,image/webp,image/heic,application/pdf" hidden></label><span class="hint" id="aiLeft"></span></div>
-  <p class="hint">오선 악보를 똑바로, 밝게 찍을수록 정확해요. 멜로디 한 줄짜리 악보가 가장 잘 맞아요. 파일은 인식을 위해 <b>Google Gemini</b>로 보내지니, 개인정보가 담긴 사진은 올리지 마세요.</p>
+  <p class="hint">오선 악보를 똑바로, 밝게 찍을수록 정확해요. 멜로디 한 줄짜리 악보가 가장 잘 맞고, 한 번에 <b>앞 2쪽(48마디)까지</b> 읽어요. 파일은 인식을 위해 <b>Google Gemini</b>로 보내지니, 개인정보가 담긴 사진은 올리지 마세요.</p>
  </div>
  <div class="conv-prog" id="cvProg" hidden><progress id="cvBar" max="1"></progress><span id="cvMsg" aria-live="polite"></span></div>
  <p class="conv-out" id="cvOut" aria-live="polite"></p>
@@ -887,6 +887,7 @@ async function convRun(kind,file){
    c==='PARSE'?'AI 답을 읽지 못했어요. 한 번 더 시도해 주세요.':
    c==='SAVE'?'내 악보에 저장하지 못했어요. 잠시 후 다시 시도해 주세요.':
    /EncodingError|decode/i.test(c+e?.name)?'이 음원 파일은 읽을 수 없어요. MP3나 WAV로 해 보세요.':
+   /DEADLINE|deadline|timeout|timed out|504/i.test(c+code)?'악보가 길거나 복잡해서 시간이 초과됐어요. 한 페이지씩 사진(또는 짧은 PDF)으로 나눠 올려 보세요.':
    /quota|429|resource-exhausted|RESOURCE_EXHAUSTED/i.test(c+code)?'지금 AI 사용량이 많아요. 잠시 후 다시 시도해 주세요.':
    /app-check|appCheck|403|permission/i.test(c+code)?'AI 기능이 아직 준비되지 않았어요(운영자 설정 필요).':
    '변환하지 못했어요. 잠시 후 다시 시도해 주세요.')+'</span>'+(['NO_MELODY','LIMIT','TYPE','SIZE','SAVE'].includes(c)?'':`<br><small style="color:var(--mute)">오류 정보: ${esc(((code?code+' ':'')+c).slice(0,220))}</small>`);

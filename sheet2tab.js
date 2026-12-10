@@ -11,17 +11,20 @@ async function getModel() {
       const ac = await import(AI_SDK + 'firebase-app-check.js');
       ac.initializeAppCheck(app, { provider: new ac.ReCaptchaEnterpriseProvider(APPCHECK_SITE_KEY), isTokenAutoRefreshEnabled: true });
     }
-    const { getAI, getGenerativeModel, GoogleAIBackend } = await import(AI_SDK + 'firebase-ai.js');
-    const ai = getAI(app, { backend: new GoogleAIBackend() });
-    return getGenerativeModel(ai, {
+    const m = await import(AI_SDK + 'firebase-ai.js');
+    const ai = m.getAI(app, { backend: new m.GoogleAIBackend() });
+    // 깊게 생각하기를 낮춰 응답 시간을 줄임 (기본값이면 악보 하나에 몇 분씩 걸려 시간 초과가 남)
+    const thinking = m.ThinkingLevel && m.ThinkingLevel.LOW ? { thinkingConfig: { thinkingLevel: m.ThinkingLevel.LOW } } : {};
+    return m.getGenerativeModel(ai, {
       model: AI_MODEL,
-      generationConfig: { responseMimeType: 'application/json', temperature: 0 }
-    });
+      generationConfig: { responseMimeType: 'application/json', temperature: 0, maxOutputTokens: 4096, ...thinking }
+    }, { timeout: 120000 });
   })().catch(e => { modelP = null; throw e; });
   return modelP;
 }
 
 const PROMPT = `You are reading sheet music from an image or PDF to make a harmonica practice tab.
+Work quickly. Read at most the first 2 pages and at most 48 measures.
 Transcribe ONLY the main melody line (the top voice of the treble staff, or the vocal line). Ignore lyrics, chord symbols, accompaniment, bass, and lower voices.
 Apply the key signature, accidentals within each measure, and ties (merge tied notes into one longer note). Treble clef middle line B4; middle C is C4. If the clef is 8va or 8vb, apply it.
 If there are repeat signs or endings, write the music once in reading order without expanding repeats.
