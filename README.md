@@ -72,7 +72,9 @@
 무료(Spark) 요금제는 동시 접속 100명까지 셀 수 있고, 넘으면 그 이상은 연결이 거절됩니다(사이트 자체는 정상 동작).
 
 
-## 음악·악보로 새 악보 만들기 (로그인 사용자 전용)
+## 음악·악보로 새 악보 만들기 (로그인 사용자 전용) — 현재 꺼 둠
+`index.html`의 `CONV_ON`을 `true`로 바꾸면 다시 보입니다. 다시 켤 때는 개인정보처리방침에 음원(기기 내 처리)·악보 사진(Gemini 전송) 안내를 다시 넣으세요.
+
 - **음원 → 악보** (`audio2tab.js`): Spotify Basic Pitch(Apache-2.0) 모델을 `vendor/basic-pitch/`, TensorFlow.js 3.21을 `vendor/tf.min.js`로 함께 배포합니다. 브라우저 안에서만 처리하며 처음 쓸 때만 약 2MB를 내려받습니다.
 - **악보 사진·PDF → 악보** (`sheet2tab.js`): Firebase AI Logic + Gemini Developer API(무료 등급). 설정 값은 `fb.js`의 `AI_SDK`, `AI_MODEL`, `APPCHECK_SITE_KEY`, `AI_DAILY_LIMIT`.
   1. Firebase 콘솔 → AI 서비스 → AI Logic → 시작하기 → Gemini Developer API 선택

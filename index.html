@@ -834,8 +834,9 @@ function renderAcct(){
 }
 /* 음악·악보 → 새 악보 (로그인 사용자 전용, 결과는 내 악보에만 추가) */
 let convTab='audio',convBusy=false;
+const CONV_ON=false; // 음원·악보 → 새 악보 기능. 정확도가 낮아 잠시 숨김(true로 바꾸면 다시 보임)
 function renderConv(){
- const box=$('#conv');if(!authOn){box.hidden=true;return}box.hidden=false;
+ const box=$('#conv');if(!authOn||!CONV_ON){box.hidden=true;return}box.hidden=false;
  const ok=!!(user&&cloud)&&!convBusy;
  box.querySelectorAll('.conv-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===convTab)));
  box.querySelectorAll('.conv-body').forEach(p=>p.hidden=p.dataset.p!==convTab);
