@@ -114,7 +114,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
   <div class="staff" id="staff" hidden><p class="hint">오선지를 불러오는 중…</p></div>
   <div class="legend"><span class="l1">벤딩</span><span class="l2">오버블로우·슬라이드</span><span class="l3">이 하모니카로 낼 수 없는 음</span></div>
   <div class="acts">
-   <button class="go" id="play">▶ 들어보기</button>
+   <button class="go" id="play">▶ 들어보기</button><button type="button" id="mute" class="mute" aria-pressed="false" title="소리 끄기 (재생 표시는 그대로)" aria-label="음소거">🔊</button>
    <span class="tempo"><span aria-hidden="true">빠르기</span><input type="range" id="bpm" min="40" max="240" value="100" aria-label="빠르기 슬라이더"><span class="bpmbox"><input type="number" id="bpmv" class="bpmn" min="40" max="240" step="1" value="100" inputmode="numeric" aria-label="빠르기 (BPM) 직접 입력"><small>BPM</small></span></span>
    <span class="tools"><button id="copy" title="텍스트 탭을 복사">탭 복사</button><button id="undo" title="마지막 음 지우기">⌫ 한 음</button><button id="clear" title="멜로디 모두 비우기">비우기</button></span>
   </div>
@@ -308,8 +308,9 @@ thead th{font:600 15px "IBM Plex Mono",monospace}
 .shared{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:0 0 10px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--red) 40%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--red) 6%,var(--card));font-size:14px}
 .shared[hidden]{display:none}.shared p{margin:0;flex:1 1 220px}.shared button{min-height:36px;padding:0 12px;font-size:14px}
 .sharebox{display:flex;gap:6px;margin-top:6px}.sharebox input{flex:1;min-width:0;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:12px "IBM Plex Mono",monospace;background:var(--bg)}
-.tempo{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);white-space:nowrap}
-.tempo input[type=range]{width:96px;margin:0}
+.mute{width:44px;padding:0!important;font-size:18px}.mute[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
+.tempo{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap}
+.tempo input[type=range]{width:72px;margin:0}
 .bpmbox{display:inline-flex;align-items:center;height:38px;padding:0 8px 0 2px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .bpmbox:focus-within{border-color:var(--red)}
 .bpmn{width:3em;height:100%;border:0;background:none;padding:0;font:600 15px "IBM Plex Mono",monospace;text-align:center;color:var(--ink);-moz-appearance:textfield;outline:none}
@@ -1302,7 +1303,11 @@ let ac=null,live=[],timers=[];
 function tone(m,t,d){const f=440*2**((m-69)/12),g=ac.createGain(),lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.03);g.gain.setValueAtTime(.16,t+Math.max(.04,d-.06));g.gain.linearRampToValueAtTime(0,t+d);
  for(const [ty,mul,det] of [['square',1,-6],['sawtooth',1,6]]){const o=ac.createOscillator();o.type=ty;o.frequency.value=f*mul;o.detune.value=det;o.connect(lp);o.start(t);o.stop(t+d+.02);live.push(o)}
- lp.connect(g).connect(ac.destination)}
+ lp.connect(g).connect(outNode())}
+/* 음소거: 모든 소리를 하나의 출력 볼륨에 모아 0/1로 전환 (재생 중에도 바로 적용) */
+let master=null;
+function outNode(){if(!master||master.context!==ac){master=ac.createGain();master.gain.value=S.mute?0:1;master.connect(ac.destination)}return master}
+function muteUI(){const b=$('#mute');b.setAttribute('aria-pressed',String(!!S.mute));b.textContent=S.mute?'🔇':'🔊';b.title=S.mute?'소리 켜기':'소리 끄기 (재생 표시는 그대로)';b.setAttribute('aria-label',S.mute?'음소거 해제':'음소거')}
 function stop(){staffEls.forEach(x=>x.classList.remove('hl'));live.forEach(o=>{try{o.stop()}catch(e){}});live=[];timers.forEach(clearTimeout);timers=[];document.querySelectorAll('.c.on').forEach(c=>c.classList.remove('on'));$('#play').textContent='▶ 들어보기';drawHarp(harpDef(),null)}
 function play(){
  if(timers.length){stop();return}
@@ -1403,6 +1408,8 @@ $('#pad').addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.ta
  else return;e.preventDefault()});
 for(const id of ['type','key','tonic','style'])$('#'+id).addEventListener('change',e=>{S[id]=e.target.value;stop();render()});
 for(const id of ['bend','ob'])$('#'+id).addEventListener('change',e=>{S[id]=e.target.checked;render()});
+$('#mute').addEventListener('click',()=>{S.mute=!S.mute;save();muteUI();if(master)master.gain.setTargetAtTime(S.mute?0:1,ac.currentTime,.01)});
+muteUI();
 $('#bpm').addEventListener('input',e=>{S.bpm=+e.target.value;$('#bpmv').value=S.bpm;save()});
 const bpmSet=(v,fix)=>{const n=Math.round(+v);if(!Number.isFinite(n)||n<40||n>240){if(fix){$('#bpmv').value=S.bpm}return}S.bpm=n;$('#bpm').value=n;if(fix)$('#bpmv').value=n;save()};
 $('#bpmv').addEventListener('input',e=>bpmSet(e.target.value,false));
