@@ -35,36 +35,70 @@ async function decode(file, start, len) {
   return { data: out.getChannelData(0), duration: audio.duration, used: l, start: s };
 }
 
-// 여러 음 → 멜로디 한 줄: 매 순간 가장 높은 음(반주·베이스 제거)
-function skyline(notes) {
-  const ns = notes.filter(n => n.pitchMidi >= 52 && n.pitchMidi <= 100 && n.durationSeconds >= 0.06)
-    .sort((a, b) => a.startTimeSeconds - b.startTimeSeconds);
-  if (!ns.length) return [];
-  const maxA = Math.max(...ns.map(n => n.amplitude));
-  // 배음 제거: 동시에 울리는 더 강한 음의 옥타브·12도·2옥타브 위 등은 진짜 음이 아님
+// 여러 음 → 멜로디 한 줄
+// 매 순간 들리는 음들 가운데, 크고(주선율), 노래 음역에 있고, 앞 음과 크게 튀지 않는 음을 이어 고릅니다(비터비 경로).
+function melodyLine(notes) {
   const HARM = [12, 19, 24, 28, 31, 36];
   const over = (a, b) => Math.min(a.startTimeSeconds + a.durationSeconds, b.startTimeSeconds + b.durationSeconds) - Math.max(a.startTimeSeconds, b.startTimeSeconds);
-  const all = notes.filter(n => n.durationSeconds >= 0.06);
-  const strong = ns.filter(n => n.amplitude >= maxA * 0.25 &&
+  const all = notes.filter(n => n.durationSeconds >= 0.06 && n.pitchMidi >= 40 && n.pitchMidi <= 100);
+  if (!all.length) return [];
+  const maxA = Math.max(...all.map(n => n.amplitude));
+  // 배음 제거: 동시에 울리는 더 강한 음의 옥타브·12도 위 등은 진짜 음이 아님
+  const cand = all.filter(n => n.pitchMidi >= 50 && n.amplitude >= maxA * 0.2 &&
     !all.some(p => HARM.includes(n.pitchMidi - p.pitchMidi) && p.amplitude > n.amplitude * 1.3 && over(n, p) > n.durationSeconds * 0.5));
-  const end = Math.max(...strong.map(n => n.startTimeSeconds + n.durationSeconds));
-  const STEP = 0.02, frames = Math.ceil(end / STEP) + 1, top = new Array(frames).fill(-1), own = new Array(frames).fill(-1);
-  strong.forEach((n, i) => {
-    const a = Math.floor(n.startTimeSeconds / STEP), b = Math.ceil((n.startTimeSeconds + n.durationSeconds) / STEP);
-    for (let f = a; f < b && f < frames; f++) if (n.pitchMidi > top[f]) { top[f] = n.pitchMidi; own[f] = i; }
+  if (!cand.length) return [];
+  const STEP = 0.02, end = Math.max(...cand.map(n => n.startTimeSeconds + n.durationSeconds)), F = Math.ceil(end / STEP) + 1;
+  const act = Array.from({ length: F }, () => []);
+  cand.forEach((n, i) => {
+    const a = Math.floor(n.startTimeSeconds / STEP), b = Math.min(F, Math.ceil((n.startTimeSeconds + n.durationSeconds) / STEP));
+    for (let f = a; f < b; f++) act[f].push(i);
   });
-  // 프레임을 음으로 묶기 (같은 음이라도 새 음이 시작하면 나눔)
-  const mel = []; let cur = null;
-  for (let f = 0; f < frames; f++) {
-    if (own[f] < 0) { cur = null; continue; }
-    if (cur && cur.id === own[f]) { cur.e = (f + 1) * STEP; continue; }
-    cur = { id: own[f], m: top[f], s: f * STEP, e: (f + 1) * STEP }; mel.push(cur);
+  // 음역 선호: 사람 목소리·주선율이 흔한 C4~E6 근처를 우대
+  const rangeCost = m => m < 60 ? (60 - m) * 0.06 : m > 88 ? (m - 88) * 0.06 : 0;
+  const emit = i => -(cand[i].amplitude / maxA) * 1.0 + rangeCost(cand[i].pitchMidi);
+  const SIL = -1, SIL_COST = -0.15; // 아무것도 고르지 않는 상태(쉼)
+  const JUMP = 0.07, SWITCH = 0.25; // 음정 차 1반음당 비용, 음 바꾸기 비용
+  let prev = new Map([[SIL, 0]]), back = [];
+  for (let f = 0; f < F; f++) {
+    const cur = new Map(), bk = new Map(), states = [SIL, ...act[f]];
+    for (const s of states) {
+      let best = Infinity, arg = SIL;
+      for (const [p, c] of prev) {
+        let t = c;
+        if (p !== s) {
+          if (p === SIL || s === SIL) t += SWITCH * 0.5;
+          else t += SWITCH + JUMP * Math.min(24, Math.abs(cand[p].pitchMidi - cand[s].pitchMidi));
+        }
+        if (t < best) { best = t; arg = p; }
+      }
+      cur.set(s, best + (s === SIL ? SIL_COST + (act[f].length ? 0.6 : 0) : emit(s)));
+      bk.set(s, arg);
+    }
+    back.push(bk); prev = cur;
   }
-  // 너무 짧은 조각은 앞 음에 붙임
+  let s = [...prev.entries()].sort((a, b) => a[1] - b[1])[0][0];
+  const path = new Array(F);
+  for (let f = F - 1; f >= 0; f--) { path[f] = s; s = back[f].get(s); }
+  const mel = []; let curN = null;
+  for (let f = 0; f < F; f++) {
+    const id = path[f];
+    if (id === SIL) { curN = null; continue; }
+    if (curN && curN.id === id) { curN.e = (f + 1) * STEP; continue; }
+    curN = { id, m: cand[id].pitchMidi, s: f * STEP, e: (f + 1) * STEP }; mel.push(curN);
+  }
+  // 너무 짧은 조각은 앞 음에 붙이고, 같은 음이 붙어 끊긴 것은 합치지 않음(다시 친 음일 수 있음)
   const out = [];
   for (const n of mel) {
-    if (n.e - n.s < 0.07 && out.length && n.s - out[out.length - 1].e < 0.03) { out[out.length - 1].e = n.e; continue; }
+    const last = out[out.length - 1];
+    if (n.e - n.s < 0.08 && last && n.s - last.e < 0.04) { last.e = n.e; continue; }
+    if (n.e - n.s < 0.08) continue;
     out.push({ m: n.m, s: n.s, e: n.e });
+  }
+  // 옥타브 튐 정리: 주변 음들의 중앙값에서 7반음 넘게 떨어지면 옥타브를 옮겨 가깝게
+  for (let i = 0; i < out.length; i++) {
+    const w = out.slice(Math.max(0, i - 6), i + 7).map(x => x.m).sort((a, b) => a - b), med = w[w.length >> 1];
+    while (out[i].m - med > 8) out[i].m -= 12;
+    while (med - out[i].m > 8) out[i].m += 12;
   }
   return out;
 }
@@ -121,7 +155,7 @@ export async function transcribe(file, { start = 0, len = 60, onProgress = () =>
     p => onProgress(0.05 + p * 0.9, '음을 듣는 중… ' + Math.round(p * 100) + '%'));
   onProgress(0.96, '멜로디를 고르는 중…');
   const notes = bp.noteFramesToTime(bp.outputToNotesPoly(frames, onsets, 0.5, 0.3, 11, true, null, null, true));
-  const mel = skyline(notes);
+  const mel = melodyLine(notes);
   if (mel.length < 4) throw new Error('NO_MELODY');
   const beat = beatLen(mel);
   onProgress(1, '');
