@@ -889,7 +889,7 @@ async function convRun(kind,file){
    /EncodingError|decode/i.test(c+e?.name)?'이 음원 파일은 읽을 수 없어요. MP3나 WAV로 해 보세요.':
    /quota|429|resource-exhausted|RESOURCE_EXHAUSTED/i.test(c+code)?'지금 AI 사용량이 많아요. 잠시 후 다시 시도해 주세요.':
    /app-check|appCheck|403|permission/i.test(c+code)?'AI 기능이 아직 준비되지 않았어요(운영자 설정 필요).':
-   '변환하지 못했어요. 잠시 후 다시 시도해 주세요.')+'</span>';
+   '변환하지 못했어요. 잠시 후 다시 시도해 주세요.')+'</span>'+(['NO_MELODY','LIMIT','TYPE','SIZE','SAVE'].includes(c)?'':`<br><small style="color:var(--mute)">오류 정보: ${esc(((code?code+' ':'')+c).slice(0,220))}</small>`);
   console.warn('convert failed',e);
  }finally{convBusy=false;$('#cvProg').hidden=true;renderConv()}
 }
