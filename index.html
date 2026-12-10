@@ -171,6 +171,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
 .dot.ok{background:#3f9a57}.dot.shift{background:#3b78c4}.dot.tech{background:#d79a2b}.dot.hard{background:#9a958c}
 .song .fit{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink)}
+.songmore{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;margin-top:14px;color:var(--mute);font-size:14px}.songmore:empty{display:none}.songmore button{min-width:180px}
 .songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .song{text-align:left;padding:14px 16px;min-height:96px;display:flex;flex-direction:column;gap:4px;border-radius:14px;background:var(--card)}
 .song:hover{border-color:var(--red)}.song strong{font-size:17px}.song span{font-size:13px;color:var(--mute)}
@@ -203,6 +204,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
  <button data-l="4"><i class="lv lv4">Lv.4</i>상급 <b></b></button>
 </div>
 <div class="songs" id="songs"></div>
+<div class="songmore" id="songMore"></div>
 <p class="ext" id="ext"></p>
 </div></section>
 <aside class="ad" data-pos="songs-below" style="background:var(--soft)" hidden></aside>
@@ -707,6 +709,7 @@ function songFit(song){
  if(!any.bad)return{k:'tech',t:S.type==='dia'?`벤딩 ${any.bend}회 필요`:`슬라이드 ${any.bend}회 필요`};
  return{k:'hard',t:`낼 수 없는 음 ${any.bad}개`};
 }
+const SPAGE=8;let songShow=SPAGE,songSig='';
 function songs(){
  $('#fType').value=S.type;$('#fKey').value=S.key;$('#fKeyWrap').hidden=S.type[0]==='c';
  const q=$('#q').value.trim().toLowerCase(),flt=S.sf||'all',lvf=/^[1-4]$/.test(S.lvf)?S.lvf:'all',RANK={ok:0,shift:1,tech:2,hard:3},LR={1:0,2:1,3:2,4:3};
@@ -716,7 +719,10 @@ function songs(){
  const cnt={all:byName.length,ok:0,shift:0,tech:0};byName.forEach(x=>{cnt[x.f.k==='hard'?'tech':x.f.k]++});
  document.querySelectorAll('#chips button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.f===flt));b.querySelector('b').textContent=cnt[b.dataset.f]});
  const f=byName.filter(x=>flt==='all'||(flt==='tech'?(x.f.k==='tech'||x.f.k==='hard'):x.f.k===flt)).sort((a,b)=>RANK[a.f.k]-RANK[b.f.k]||LR[a.s.lv]-LR[b.s.lv]||a.i-b.i);
- $('#songs').innerHTML=f.map(({s,i,f})=>`<button class="song" data-s="${i}"><span class="shead"><i class="lv lv${esc(s.lv)}" title="난이도 레벨 ${esc(s.lv)}">Lv.${esc(s.lv)}</i><strong>${esc(s.t)}</strong></span><span class="fit"><i class="dot ${f.k}"></i>${esc(f.t)}</span><span>${esc(s.e)} · ${esc(s.g)}</span><span class="ts">${esc(s.ts||'')} 박자</span><em>${esc(s.m.split('\n')[0])}</em></button>`).join('')
+ const sig=[q,flt,lvf,S.type,S.key].join('|');if(sig!==songSig){songSig=sig;songShow=SPAGE}
+ const shown=f.slice(0,songShow),rest=f.length-shown.length;
+ $('#songMore').innerHTML=rest>0?`<span>${f.length}곡 중 ${shown.length}곡</span><button type="button" data-more="1">더 보기 (${Math.min(rest,SPAGE)}곡)</button>`:f.length>SPAGE?`<span>${f.length}곡 모두 표시</span><button type="button" data-more="0">접기</button>`:'';
+ $('#songs').innerHTML=shown.map(({s,i,f})=>`<button class="song" data-s="${i}"><span class="shead"><i class="lv lv${esc(s.lv)}" title="난이도 레벨 ${esc(s.lv)}">Lv.${esc(s.lv)}</i><strong>${esc(s.t)}</strong></span><span class="fit"><i class="dot ${f.k}"></i>${esc(f.t)}</span><span>${esc(s.e)} · ${esc(s.g)}</span><span class="ts">${esc(s.ts||'')} 박자</span><em>${esc(s.m.split('\n')[0])}</em></button>`).join('')
   ||`<div class="none">${q?`곡집에 “${esc(q)}”이(가) 없어요.`:'이 조건에 맞는 곡이 없어요. 다른 하모니카나 “전체”를 골라 보세요.'} 악보의 음을 그대로 위 입력칸에 적으면 탭으로 바꿔 드립니다.</div>`;
  $('#ext').innerHTML=`찾는 곡이 없나요? <a href="https://www.google.com/search?q=${encodeURIComponent((q?q+' ':'')+'하모니카 악보 계이름')}" target="_blank" rel="noopener">웹에서 “${esc(q?q+' ':'')}하모니카 악보” 찾아보기</a> — 찾은 계이름이나 숫자보를 위에 붙여 넣으면 내 하모니카용 탭으로 바뀝니다.`;
 }
@@ -876,6 +882,9 @@ $('#importFile').addEventListener('change',async e=>{
 });
 renderMine();
 $('#vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;stop();S.view=b.dataset.v;render()});
+$('#songMore').addEventListener('click',e=>{const b=e.target.closest('[data-more]');if(!b)return;
+ if(b.dataset.more==='1'){const n=songShow;songShow+=SPAGE;songs();$('#songs').children[n]?.focus({preventScroll:true})}
+ else{songShow=SPAGE;songs();$('#find').scrollIntoView({behavior:'smooth'})}});
 $('#lvchips').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;S.lvf=b.dataset.l;save();songs()});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.sf=b.dataset.f;save();songs()});
 $('#adv').open=!!S.adv;$('#adv').addEventListener('toggle',()=>{S.adv=$('#adv').open;save()});
