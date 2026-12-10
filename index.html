@@ -31,6 +31,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script type="module" src="stats.js"></script>
+<script type="module" src="auth.js"></script>
 </head>
 <body>
 
@@ -39,11 +40,11 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
 .logo{font-weight:600;font-size:22px;display:flex;gap:10px;align-items:center}
 .logo i{display:inline-block;width:34px;height:16px;border-radius:4px;background:linear-gradient(#e9ebee,#9aa1aa);box-shadow:inset 0 -6px 0 var(--wood)}
 .top nav .sep{flex:none;align-self:center;width:1px;height:18px;margin:0 4px;background:color-mix(in srgb,var(--ink) 25%,transparent)}
-@media(max-width:600px){.top nav .sep{display:none}}
+@media(max-width:600px){.top nav .sep{display:none}.top .authbtn{order:1}.top nav{order:2;flex-basis:100%}}
 .top nav{display:flex;flex-wrap:wrap;gap:4px 18px}.top nav a{color:var(--ink);text-decoration:none;padding:10px 0}.top nav a:hover{color:var(--red)}
 </style>
 <header class="top"><a class="logo" href="index.html" style="color:inherit;text-decoration:none"><i></i>하모니카 공방</a>
-<nav><a href="#make">악보 만들기</a><a href="#find">곡 찾기</a><a href="#mine">내 악보</a><a href="#keys">키 추천·구멍 지도</a><i class="sep" aria-hidden="true"></i><a href="guide.html">입문 가이드</a><a href="about.html">소개</a></nav></header>
+<nav><a href="#make">악보 만들기</a><a href="#find">곡 찾기</a><a href="#mine">내 악보</a><a href="#keys">키 추천·구멍 지도</a><i class="sep" aria-hidden="true"></i><a href="guide.html">입문 가이드</a><a href="about.html">소개</a></nav><button type="button" class="authbtn" id="authBtn" hidden>로그인</button></header>
 
 <style>
 #make h1{font-size:clamp(32px,4.6vw,50px)}
@@ -232,11 +233,17 @@ thead th{font:600 15px "IBM Plex Mono",monospace}
 .mcard .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.mcard .btns button{min-height:38px;padding:0 12px;font-size:14px}
 .mcard .btns .del.sure{background:var(--red);border-color:var(--red);color:#fff}
 .mcard input{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg)}
+.authbtn{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;cursor:pointer;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.authbtn.on::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#2e9d5b;margin-right:7px;vertical-align:1px}
+.acct{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:15px}
+.acct[hidden]{display:none}.acct p{margin:0;flex:1 1 240px}.acct button{min-height:40px;padding:0 14px;font-size:14px}
+.acct .merge{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px;border-top:1px dashed var(--line)}.acct .merge span{flex:1 1 220px}
 .mine-empty{padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}
 </style>
 <section class="band" id="mine"><div class="wrap">
 <h2>내 악보</h2>
-<p class="lead">직접 만든 악보를 저장해 두고 언제든 다시 불러올 수 있어요. 저장한 악보는 이 브라우저에만 보관되니, 다른 기기로 옮기거나 백업하려면 파일로 내보내세요.</p>
+<p class="lead">직접 만든 악보를 저장해 두고 언제든 다시 불러올 수 있어요. 로그인하지 않으면 이 브라우저에만 보관되고, Google 계정으로 로그인하면 휴대폰·PC 어디서나 같은 악보를 볼 수 있어요.</p>
+<div class="acct" id="acct" hidden></div>
 <div class="mine-tools"><button id="exportBtn">파일로 내보내기</button><label class="filebtn">파일에서 가져오기<input type="file" id="importFile" accept=".json,application/json" hidden></label><span class="hint" id="mineMsg" aria-live="polite"></span></div>
 <div class="songs" id="mineList"></div>
 </div></section>
@@ -266,7 +273,7 @@ footer{padding:22px max(5vw,16px);border-top:1px solid var(--line);font-size:13p
  <div><h3>탭 읽는 법</h3><p><code>4</code> 4번 구멍 불기, <code>-4</code> 4번 들이쉬기 (↑/↓ 표기도 선택 가능)</p><p><code>-3'</code> 반음 벤딩, <code>-3''</code> 온음 벤딩, <code>4o</code> 오버블로우</p><p>크로매틱: <code>&lt;5</code> 슬라이드 누르고 불기, <code>&lt;-5</code> 누르고 들이쉬기</p><p>처음이라면 <a href="guide.html" style="color:var(--red)">입문 가이드</a>부터 읽어 보세요.</p><p>트레몰로(복음): 구멍 번호만 적습니다. 홀수 <code>9</code>는 불기, 짝수 <code>10</code>은 들이쉬기 (C키 기준 1번 = 낮은 솔 G3)</p></div>
 </div>
 </div></section>
-<footer><p class="stats-strip" hidden aria-label="접속자 지표"><span><i class="live" aria-hidden="true"></i>현재 접속 <b data-k="online">0</b></span><span>오늘 <b data-k="today">0</b></span><span>전체 <b data-k="total">0</b></span></p><span>곡집 선율은 모두 저작권이 끝난 전래·고전 곡이며, 리듬은 연습용으로 단순하게 옮겼습니다. 입력한 멜로디와 설정은 이 브라우저에만 저장됩니다.</span><nav class="fnav"><a href="guide.html">입문 가이드</a><a href="about.html">소개·문의</a><a href="privacy.html">개인정보처리방침</a></nav></footer>
+<footer><p class="stats-strip" hidden aria-label="접속자 지표"><span><i class="live" aria-hidden="true"></i>현재 접속 <b data-k="online">0</b></span><span>오늘 <b data-k="today">0</b></span><span>전체 <b data-k="total">0</b></span></p><span>곡집 선율은 모두 저작권이 끝난 전래·고전 곡이며, 리듬은 연습용으로 단순하게 옮겼습니다. 입력한 멜로디와 설정은 이 브라우저에 저장되며, 로그인하면 '내 악보'만 계정에 저장됩니다.</span><nav class="fnav"><a href="guide.html">입문 가이드</a><a href="about.html">소개·문의</a><a href="privacy.html">개인정보처리방침</a></nav></footer>
 
 <script>
 {
@@ -757,18 +764,65 @@ $('#fKey').addEventListener('change',e=>{S.key=e.target.value;sync();stop();rend
 /* 내 악보: 이 브라우저(localStorage)에 저장 */
 const MKEY='harptab.mine.v1',TYPEN={dia:'10홀 다이아토닉',chr12:'12홀 크로매틱',chr16:'16홀 크로매틱',tr21:'21홀 트레몰로',tr24:'24홀 트레몰로'};
 let mineEdit=null,mineDel=null,mineDelT=0;
-const getMine=()=>{try{const a=JSON.parse(localStorage.getItem(MKEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.src==='string'):[]}catch(e){return[]}};
-const putMine=a=>{try{localStorage.setItem(MKEY,JSON.stringify(a));return true}catch(e){return false}};
+const okRec=x=>x&&typeof x.src==='string'&&typeof x.id==='string';
+const getLocal=()=>{try{const a=JSON.parse(localStorage.getItem(MKEY)||'[]');return Array.isArray(a)?a.filter(okRec):[]}catch(e){return[]}};
+const putLocal=a=>{try{localStorage.setItem(MKEY,JSON.stringify(a));return true}catch(e){return false}};
+/* 계정 동기화: 로그인하면 cloud(계정 악보)를, 아니면 이 브라우저의 악보를 씁니다. auth.js가 HGMine을 부릅니다. */
+let authOn=false,user=null,cloud=null,mergeAsk=0,authMsg='';
+const clone=a=>JSON.parse(JSON.stringify(a));
+const getMine=()=>user?clone(cloud||[]):getLocal();
+const putMine=a=>{
+ if(!user)return putLocal(a);
+ if(!cloud||!window.HGCloud)return false;
+ const prev=new Map(cloud.map(x=>[x.id,JSON.stringify(x)])),upd={};
+ for(const x of a){if(prev.get(x.id)!==JSON.stringify(x))upd[x.id]=x;prev.delete(x.id)}
+ for(const k of prev.keys())upd[k]=null;
+ cloud=clone(a);
+ if(Object.keys(upd).length)HGCloud.patch(upd).catch(e=>{authMsg='계정에 저장하지 못했어요. 인터넷 연결을 확인해 주세요.';renderAcct()});
+ return true};
+const newId=(a,n=0)=>{let id=String(Date.now()+n);while(a.some(x=>x.id===id))id=String(+id+1);return id};
+const mergeKey=()=>'harptab.merge.'+(user&&user.uid);
+function renderAcct(){
+ const b=$('#authBtn'),box=$('#acct');if(!authOn)return;
+ b.hidden=false;box.hidden=false;
+ b.classList.toggle('on',!!user);b.textContent=user?(user.name.split(' ')[0]||'내 계정'):'로그인';b.title=user?user.email+' · 내 악보로 이동':'Google 계정으로 로그인';
+ let h;
+ if(!user)h='<p>로그인하면 저장한 악보가 계정에 보관돼 <b>다른 기기에서도</b> 볼 수 있어요.</p><button data-x="login" class="go">Google로 로그인</button>';
+ else{
+  h=`<p><b>${esc(user.email||user.name)}</b> ${cloud?'계정에 저장하고 있어요. 다른 기기에서도 같은 계정으로 로그인하면 보여요.':'계정의 악보를 불러오는 중이에요…'}</p><button data-x="logout">로그아웃</button>`;
+  if(mergeAsk)h+=`<div class="merge"><span>이 브라우저에만 저장된 악보가 <b>${mergeAsk}개</b> 있어요. 계정으로 옮길까요?</span><button data-x="merge" class="go">계정으로 옮기기</button><button data-x="skip">그대로 두기</button></div>`;
+ }
+ if(authMsg)h+=`<p class="hint" style="flex-basis:100%">${esc(authMsg)}</p>`;
+ box.innerHTML=h;
+}
+window.HGMine={
+ ready(){authOn=true;renderAcct()},
+ setUser(u){const was=user&&user.uid;user=u;if(!u||u.uid!==was){cloud=null;mergeAsk=0}authMsg='';renderMine();renderAcct()},
+ setCloud(list){if(!user)return;const first=!cloud;cloud=(list||[]).filter(okRec);
+  if(first){let skip='';try{skip=localStorage.getItem(mergeKey())||''}catch(e){}
+   mergeAsk=skip?0:getLocal().filter(x=>!cloud.some(y=>y.title===x.title&&y.src===x.src)).length}
+  renderMine();renderAcct()},
+ authError(c){authMsg=c==='auth/unauthorized-domain'?'이 주소에서는 로그인을 쓸 수 없어요(승인된 도메인이 아님).':c==='auth/network-request-failed'?'인터넷 연결을 확인해 주세요.':'로그인 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요. ('+c+')';renderAcct()}
+};
+$('#authBtn').addEventListener('click',()=>{if(user)$('#mine').scrollIntoView({behavior:'smooth'});else window.HGCloud&&HGCloud.login()});
+$('#acct').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b||!window.HGCloud)return;const x=b.dataset.x;
+ if(x==='login')HGCloud.login();
+ else if(x==='logout'){HGCloud.logout();$('#mineMsg').textContent='로그아웃했어요. 이제 이 브라우저에 저장된 악보가 보여요.'}
+ else if(x==='merge'&&cloud){const a=getMine();let n=0;
+  for(const m of getLocal()){if(a.some(y=>y.title===m.title&&y.src===m.src))continue;a.push({...m,id:newId(a,n)});n++}
+  if(putMine(a)){putLocal([]);mergeAsk=0;$('#mineMsg').textContent=`악보 ${n}개를 계정으로 옮겼어요.`;renderMine();renderAcct()}}
+ else if(x==='skip'){try{localStorage.setItem(mergeKey(),'1')}catch(e){}mergeAsk=0;renderAcct()}
+});
 const today=()=>{const d=new Date();return`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`};
 function saveScore(){
  if(!S.src.trim()){$('#saveMsg').textContent='저장할 멜로디가 없어요. 먼저 멜로디를 입력하세요.';return}
  const a=getMine(),name=($('#saveName').value.trim()||'내 악보 '+today()).slice(0,40),now=Date.now();
- const rec={title:name,src:S.src,type:S.type,key:S.key,tonic:S.tonic,shift:S.shift,ts:S.ts||'',updated:now};
+ const rec={title:name,src:S.src.slice(0,20000),type:S.type,key:S.key,tonic:S.tonic,shift:S.shift,ts:S.ts||'',updated:now};
  let it=a.find(x=>x.id===S.mine&&x.title===name);
- if(it)Object.assign(it,rec);else{it={id:String(now),...rec};a.push(it)}
- if(!putMine(a)){$('#saveMsg').textContent='브라우저 저장 공간을 쓸 수 없어 저장하지 못했어요.';return}
+ if(it)Object.assign(it,rec);else{it={id:newId(a),...rec};a.push(it)}
+ if(!putMine(a)){$('#saveMsg').textContent=user?'계정의 악보를 아직 불러오는 중이에요. 잠시 후 다시 눌러 주세요.':'브라우저 저장 공간을 쓸 수 없어 저장하지 못했어요.';return}
  S.mine=it.id;save();$('#saveName').value=name;
- $('#saveMsg').innerHTML=`“${esc(name)}” 저장했어요. <a href="#mine">내 악보 보기</a>`;renderMine();
+ $('#saveMsg').innerHTML=`“${esc(name)}” ${user?'계정에 ':''}저장했어요. <a href="#mine">내 악보 보기</a>`;renderMine();
 }
 function renderMine(){
  const a=getMine().sort((x,y)=>(y.updated||0)-(x.updated||0));

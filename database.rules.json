@@ -20,6 +20,20 @@
       ".read": true,
       ".write": true,
       ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 1)"
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "scores": {
+          "$id": {
+            ".validate": "$id.matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.child('title').isString() && newData.child('title').val().length <= 40 && newData.child('src').isString() && newData.child('src').val().length <= 20000"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }
