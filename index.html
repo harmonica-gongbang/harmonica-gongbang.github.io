@@ -115,7 +115,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
   <div class="legend"><span class="l1">벤딩</span><span class="l2">오버블로우·슬라이드</span><span class="l3">이 하모니카로 낼 수 없는 음</span></div>
   <div class="acts">
    <button class="go" id="play">▶ 들어보기</button>
-   <label>빠르기 <input type="range" id="bpm" min="50" max="200" value="100"><output id="bpmv">100</output></label>
+   <label>빠르기 <input type="range" id="bpm" min="40" max="240" value="100" aria-label="빠르기 슬라이더"><input type="number" id="bpmv" class="bpmn" min="40" max="240" step="1" value="100" inputmode="numeric" aria-label="빠르기 (BPM) 직접 입력"><small class="bpmu">BPM</small></label>
    <button id="copy">탭 복사</button><button id="undo">마지막 음 지우기</button><button id="clear">비우기</button>
   </div>
   <details><summary>텍스트 탭 보기</summary><pre id="txt"></pre></details>
@@ -308,6 +308,8 @@ thead th{font:600 15px "IBM Plex Mono",monospace}
 .shared{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:0 0 10px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--red) 40%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--red) 6%,var(--card));font-size:14px}
 .shared[hidden]{display:none}.shared p{margin:0;flex:1 1 220px}.shared button{min-height:36px;padding:0 12px;font-size:14px}
 .sharebox{display:flex;gap:6px;margin-top:6px}.sharebox input{flex:1;min-width:0;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:12px "IBM Plex Mono",monospace;background:var(--bg)}
+.bpmn{width:4.2em;min-height:36px;margin-left:8px;padding:0 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:600 15px inherit;text-align:center;color:var(--ink)}
+.bpmu{margin-left:4px;font-size:12px;color:var(--mute)}
 .mine-empty{padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}
 </style>
 <section class="band" id="mine"><div class="wrap">
@@ -1302,7 +1304,7 @@ function play(){
 /* 이벤트 */
 $('#key').innerHTML=$('#fKey').innerHTML=KEYS.map(k=>`<option>${k[0]}</option>`).join('');
 $('#tonic').innerHTML=TON.map(k=>`<option>${k}</option>`).join('');
-const sync=()=>{$('#type').value=S.type;$('#key').value=S.key;$('#tonic').value=S.tonic;$('#bend').checked=S.bend;$('#ob').checked=S.ob;$('#style').value=S.style;$('#bpm').value=S.bpm;$('#bpmv').textContent=S.bpm};
+const sync=()=>{$('#type').value=S.type;$('#key').value=S.key;$('#tonic').value=S.tonic;$('#bend').checked=S.bend;$('#ob').checked=S.ob;$('#style').value=S.style;$('#bpm').value=S.bpm;$('#bpmv').value=S.bpm};
 sync();
 $('#src').addEventListener('input',e=>{S.src=e.target.value;render()});
 /* 도레미 건반 입력 */
@@ -1388,7 +1390,11 @@ $('#pad').addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.ta
  else return;e.preventDefault()});
 for(const id of ['type','key','tonic','style'])$('#'+id).addEventListener('change',e=>{S[id]=e.target.value;stop();render()});
 for(const id of ['bend','ob'])$('#'+id).addEventListener('change',e=>{S[id]=e.target.checked;render()});
-$('#bpm').addEventListener('input',e=>{S.bpm=+e.target.value;$('#bpmv').textContent=S.bpm;save()});
+$('#bpm').addEventListener('input',e=>{S.bpm=+e.target.value;$('#bpmv').value=S.bpm;save()});
+const bpmSet=(v,fix)=>{const n=Math.round(+v);if(!Number.isFinite(n)||n<40||n>240){if(fix){$('#bpmv').value=S.bpm}return}S.bpm=n;$('#bpm').value=n;if(fix)$('#bpmv').value=n;save()};
+$('#bpmv').addEventListener('input',e=>bpmSet(e.target.value,false));
+$('#bpmv').addEventListener('change',e=>{if(!String(e.target.value).trim()){e.target.value=S.bpm;return}let n=Math.round(+e.target.value);if(Number.isFinite(n))n=Math.max(40,Math.min(240,n));bpmSet(n,true)});
+$('#bpmv').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 $('#up').addEventListener('click',()=>{S.shift=Math.min(24,S.shift+1);render()});
 $('#dn').addEventListener('click',()=>{S.shift=Math.max(-24,S.shift-1);render()});
 $('#fit').addEventListener('click',()=>{S.shift=best(false);render()});
