@@ -115,8 +115,8 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
   <div class="legend"><span class="l1">벤딩</span><span class="l2">오버블로우·슬라이드</span><span class="l3">이 하모니카로 낼 수 없는 음</span></div>
   <div class="acts">
    <button class="go" id="play">▶ 들어보기</button>
-   <label>빠르기 <input type="range" id="bpm" min="40" max="240" value="100" aria-label="빠르기 슬라이더"><input type="number" id="bpmv" class="bpmn" min="40" max="240" step="1" value="100" inputmode="numeric" aria-label="빠르기 (BPM) 직접 입력"><small class="bpmu">BPM</small></label>
-   <button id="copy">탭 복사</button><button id="undo">마지막 음 지우기</button><button id="clear">비우기</button>
+   <span class="tempo"><span aria-hidden="true">빠르기</span><input type="range" id="bpm" min="40" max="240" value="100" aria-label="빠르기 슬라이더"><span class="bpmbox"><input type="number" id="bpmv" class="bpmn" min="40" max="240" step="1" value="100" inputmode="numeric" aria-label="빠르기 (BPM) 직접 입력"><small>BPM</small></span></span>
+   <span class="tools"><button id="copy" title="텍스트 탭을 복사">탭 복사</button><button id="undo" title="마지막 음 지우기">⌫ 한 음</button><button id="clear" title="멜로디 모두 비우기">비우기</button></span>
   </div>
   <details><summary>텍스트 탭 보기</summary><pre id="txt"></pre></details>
  </div>
@@ -308,8 +308,18 @@ thead th{font:600 15px "IBM Plex Mono",monospace}
 .shared{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:0 0 10px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--red) 40%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--red) 6%,var(--card));font-size:14px}
 .shared[hidden]{display:none}.shared p{margin:0;flex:1 1 220px}.shared button{min-height:36px;padding:0 12px;font-size:14px}
 .sharebox{display:flex;gap:6px;margin-top:6px}.sharebox input{flex:1;min-width:0;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:12px "IBM Plex Mono",monospace;background:var(--bg)}
-.bpmn{width:4.2em;min-height:36px;margin-left:8px;padding:0 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:600 15px inherit;text-align:center;color:var(--ink)}
-.bpmu{margin-left:4px;font-size:12px;color:var(--mute)}
+.tempo{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);white-space:nowrap}
+.tempo input[type=range]{width:96px;margin:0}
+.bpmbox{display:inline-flex;align-items:center;height:38px;padding:0 8px 0 2px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.bpmbox:focus-within{border-color:var(--red)}
+.bpmn{width:3em;height:100%;border:0;background:none;padding:0;font:600 15px "IBM Plex Mono",monospace;text-align:center;color:var(--ink);-moz-appearance:textfield;outline:none}
+.bpmn::-webkit-inner-spin-button,.bpmn::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.bpmbox small{font-size:11px;color:var(--mute)}
+.tools{display:inline-flex;gap:6px;margin-left:auto}
+.tools button{min-height:40px;padding:0 11px;font-size:14px;white-space:nowrap}
+.acts{container-type:inline-size}
+@container (max-width:600px){.tempo{flex:1 1 0;min-width:0}.tempo input[type=range]{flex:1;width:auto;min-width:40px}.tools{width:100%;margin-left:0}.tools button{flex:1}}
+@container (max-width:360px){.tempo>span:first-child{display:none}}
 .mine-empty{padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}
 </style>
 <section class="band" id="mine"><div class="wrap">
