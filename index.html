@@ -271,7 +271,7 @@ thead th{font:600 15px "IBM Plex Mono",monospace}
  </div>
  <div class="conv-body" data-p="sheet" hidden>
   <div class="conv-row"><label class="filebtn go" id="sheetPick">악보 사진·PDF 고르기<input type="file" id="sheetFile" accept="image/png,image/jpeg,image/webp,image/heic,application/pdf" hidden></label><span class="hint" id="aiLeft"></span></div>
-  <p class="hint">오선 악보를 똑바로, 밝게 찍을수록 정확해요. 멜로디 한 줄짜리 악보가 가장 잘 맞고, 한 번에 <b>앞 2쪽(48마디)까지</b> 읽어요. 파일은 인식을 위해 <b>Google Gemini</b>로 보내지니, 개인정보가 담긴 사진은 올리지 마세요.</p>
+  <p class="hint">오선 악보를 똑바로, 밝게 찍을수록 정확해요. 멜로디 한 줄짜리 악보가 가장 잘 맞고, 한 번에 <b>첫 쪽</b>만 읽어요. 해상도가 높은 깨끗한 악보일수록 정확해요. 파일은 인식을 위해 <b>Google Gemini</b>로 보내지니, 개인정보가 담긴 사진은 올리지 마세요.</p>
  </div>
  <div class="conv-prog" id="cvProg" hidden><progress id="cvBar" max="1"></progress><span id="cvMsg" aria-live="polite"></span></div>
  <p class="conv-out" id="cvOut" aria-live="polite"></p>
@@ -874,7 +874,7 @@ async function convRun(kind,file){
    const r=await m.readSheet(file,{usage:{used:d=>HGCloud.getUse(d),add:d=>HGCloud.addUse(d)},onProgress:msg=>convProg(null,msg)});
    const rec=addConverted({title:(r.title||base)+' (악보)',src:r.src,ts:r.ts});
    if(!rec)throw new Error('SAVE');
-   $('#cvOut').innerHTML=`“${esc(rec.title)}”을(를) 만들어 내 악보에 추가했어요 (${esc(r.ts)} 박자). <a href="#make">악보 만들기에서 확인하기</a><br><span class="warn">${r.confidence==='low'?'인식이 불확실한 부분이 많아요. ':''}${esc(r.note||'')} 원본 악보와 비교하며 고쳐 주세요.</span>`;
+   $('#cvOut').innerHTML=`“${esc(rec.title)}”을(를) 만들어 내 악보에 추가했어요 (${esc(r.ts)} 박자). <a href="#make">악보 만들기에서 확인하기</a><br><span class="warn">${r.total?`${r.total}마디를 읽었어요. `:''}${r.bad?`그중 ${r.bad}마디는 박자 합이 맞지 않아 잘못 읽었을 가능성이 커요. `:''}${r.confidence==='low'?'인식이 불확실한 부분이 많아요. ':''}${esc(r.note||'')} 원본 악보와 비교하며 고쳐 주세요.</span>`;
    aiLeft();
   }
  }catch(e){

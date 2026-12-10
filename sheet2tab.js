@@ -1,6 +1,6 @@
 /* 악보 사진·PDF → 멜로디 (Gemini, Firebase AI Logic)
    로그인한 사람만, 하루 AI_DAILY_LIMIT회까지. 사용 횟수는 users/{uid}/aiUse/{날짜}에 기록합니다. */
-import { CONFIG, AI_SDK, AI_MODEL, APPCHECK_SITE_KEY, AI_DAILY_LIMIT } from './fb.js';
+import { CONFIG, AI_SDK, AI_MODEL, AI_MODEL_BACKUP, APPCHECK_SITE_KEY, AI_DAILY_LIMIT } from './fb.js';
 
 let modelP = null;
 async function getModel() {
@@ -13,37 +13,66 @@ async function getModel() {
     }
     const m = await import(AI_SDK + 'firebase-ai.js');
     const ai = m.getAI(app, { backend: new m.GoogleAIBackend() });
-    // 깊게 생각하기를 낮춰 응답 시간을 줄임 (기본값이면 악보 하나에 몇 분씩 걸려 시간 초과가 남)
-    const thinking = m.ThinkingLevel && m.ThinkingLevel.LOW ? { thinkingConfig: { thinkingLevel: m.ThinkingLevel.LOW } } : {};
-    return m.getGenerativeModel(ai, {
-      model: AI_MODEL,
-      generationConfig: { responseMimeType: 'application/json', temperature: 0, maxOutputTokens: 4096, ...thinking }
-    }, { timeout: 120000 });
+    // 생각 수준: 최고(기본값)는 몇 분씩 걸려 시간 초과, 최저는 대충 읽고 지어냄 → 중간
+    const TL = m.ThinkingLevel || {}, lvl = TL.MEDIUM || TL.LOW;
+    const thinking = lvl ? { thinkingConfig: { thinkingLevel: lvl } } : {};
+    const mk = name => m.getGenerativeModel(ai, {
+      model: name,
+      generationConfig: { responseMimeType: 'application/json', temperature: 0, maxOutputTokens: 8192, ...thinking }
+    }, { timeout: 170000 });
+    return { main: mk(AI_MODEL), backup: AI_MODEL_BACKUP ? mk(AI_MODEL_BACKUP) : null };
   })().catch(e => { modelP = null; throw e; });
   return modelP;
 }
 
-const PROMPT = `You are reading sheet music from an image or PDF to make a harmonica practice tab.
-Work quickly. Read at most the first 2 pages and at most 48 measures.
-Transcribe ONLY the main melody line (the top voice of the treble staff, or the vocal line). Ignore lyrics, chord symbols, accompaniment, bass, and lower voices.
-Apply the key signature, accidentals within each measure, and ties (merge tied notes into one longer note). Treble clef middle line B4; middle C is C4. If the clef is 8va or 8vb, apply it.
-If there are repeat signs or endings, write the music once in reading order without expanding repeats.
-Output JSON: {"title": string (title printed on the sheet, or ""), "timeSignature": e.g. "4/4", "melody": string, "confidence": "high"|"medium"|"low", "note": short Korean sentence about anything uncertain or "" }.
-melody format, tokens separated by single spaces:
-- a note is letter + optional accidental (# or b) + octave number, e.g. C4, F#4, Bb3
-- duration in quarter-note beats after a colon; omit for 1 beat: quarter=C4, half=C4:2, dotted half=C4:3, whole=C4:4, eighth=C4:0.5, dotted quarter=C4:1.5, sixteenth=C4:0.25, triplet eighth=C4:1/3
-- rest: R with the same duration rule, e.g. R, R:2, R:0.5
-- put " | " between measures, and a newline "\\n" at the end of each printed staff line.
-Do not invent music that is not visible. If the image is not sheet music, return melody "" and explain in note.`;
+const PROMPT = `You are an optical music recognition engine. Transcribe the melody of this sheet music EXACTLY as printed, so a harmonica player can play it.
+Read ONLY the first page. Work staff by staff (system by system), top to bottom, and inside each staff measure by measure, left to right.
+For each staff, first count the barlines to know how many measures it has, then write exactly that many measures.
+Read every notehead's vertical position carefully against the five staff lines (treble clef: bottom line E4, lines E4 G4 B4 D5 F5, spaces F4 A4 C5 E5; ledger line below = C4). Do NOT guess from a familiar tune and do NOT repeat a previous measure unless it is printed the same.
+Lyrics under the notes help: usually one syllable per note.
+Transcribe only the main melody (top voice / vocal line). Ignore lyrics text, chord symbols, accompaniment, watermarks.
+Apply the key signature and accidentals (an accidental lasts until the end of its measure). Tie: write the tied continuation as the same pitch with a trailing "~" (e.g. "C5:0.5~" then next note "C5:1"), so each measure keeps its own beats.
+Write repeats, D.S., Coda and 1st/2nd endings once, in printed order (do not expand them).
+Durations are in quarter-note beats after a colon (omit for 1): eighth C4:0.5, dotted eighth C4:0.75, sixteenth C4:0.25, quarter C4, dotted quarter C4:1.5, half C4:2, dotted half C4:3, whole C4:4, eighth triplet C4:1/3. Rests: R, R:0.5, R:2 ...
+Notes: letter + optional # or b + octave, e.g. C4, F#4, Bb4.
+Return JSON: {"title": "", "timeSignature": "4/4", "staves": [ {"measures": ["C4:0.5 C4:0.5 D4 E4:2", "..."]} ], "confidence": "high|medium|low", "note": "짧은 한국어 설명 또는 빈 문자열"}.
+If the image is not sheet music, return staves [] and explain in note.`;
 
-const NOTE_TOK = /^(?:[A-G](?:#|b)?-?\d|R)(?::(?:\d+(?:\.\d+)?|\d+\/\d+))?$/;
+const NOTE_TOK = /^(?:[A-G](?:#|b)?-?\d|R)(?::(?:\d+(?:\.\d+)?|\d+\/\d+))?~?$/;
 
-function clean(melody) {
-  const lines = String(melody || '').replace(/\r/g, '').split('\n').map(l =>
-    l.replace(/\|/g, ' | ').split(/\s+/).filter(Boolean).filter(t => t === '|' || NOTE_TOK.test(t)).join(' ')
-      .replace(/^(\|\s*)+/, '').replace(/(\s*\|)+$/, '').replace(/(\|\s*){2,}/g, '| '))
-    .filter(l => l.trim());
-  return lines.join('\n');
+const beatsOf = t => { const m = t.replace(/~$/, '').match(/:(.+)$/); if (!m) return 1; const v = m[1].includes('/') ? m[1].split('/').reduce((a, b) => a / b) : parseFloat(m[1]); return v > 0 ? v : 1; };
+
+// staves → 입력 형식. 붙임줄(~)은 다음 같은 음과 합쳐 한 음으로 만듦. 박자가 안 맞는 마디 수도 셈
+function build(staves, ts) {
+  const per = (() => { const [n, d] = String(ts).split('/').map(Number); return n && d ? n * 4 / d : 4; })();
+  let bad = 0, total = 0;
+  const lines = [];
+  (Array.isArray(staves) ? staves : []).forEach(st => {
+    const ms = (st && Array.isArray(st.measures) ? st.measures : []).map(x => String(x || '').split(/\s+/).filter(t => NOTE_TOK.test(t)));
+    ms.forEach((toks, i) => { if (!toks.length) return; total++; const sum = toks.reduce((a, t) => a + beatsOf(t), 0); if (Math.abs(sum - per) > 0.05 && !(i === 0 && lines.length === 0 && sum < per)) bad++; });
+    const parts = ms.filter(t => t.length).map(t => t.join(' '));
+    if (parts.length) lines.push(parts.join(' | '));
+  });
+  // 붙임줄 합치기 (마디선·줄바꿈을 건너서도)
+  let src = lines.join('\n');
+  const toks = src.split(/(\s+)/), out = [];
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    if (/~$/.test(t)) {
+      const pitch = t.replace(/:.*$/, '').replace(/~$/, ''); let d = beatsOf(t), j = i + 1, sep = '';
+      while (j < toks.length) {
+        if (/^\s+$/.test(toks[j]) || toks[j] === '|') { sep += toks[j]; j++; continue; }
+        const nt = toks[j];
+        if (nt.replace(/:.*$/, '').replace(/~$/, '') === pitch) { d += beatsOf(nt); const more = /~$/.test(nt); toks[j] = ''; j++; if (!more) break; continue; }
+        break;
+      }
+      out.push(pitch + (Math.abs(d - 1) < 1e-6 ? '' : ':' + (+d.toFixed(3))));
+      continue;
+    }
+    out.push(t);
+  }
+  src = out.join('').split('\n').map(l => l.replace(/\s+/g, ' ').replace(/(\|\s*)+\|/g, '|').replace(/^\s*\|\s*|\s*\|\s*$/g, '').trim()).filter(Boolean).join('\n');
+  return { src, bad, total };
 }
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -74,13 +103,22 @@ export async function readSheet(file, { usage, onProgress = () => {} } = {}) {
   const model = await getModel();
   const f = await shrink(file);
   onProgress('악보를 읽는 중… (보통 10~30초)');
-  const res = await model.generateContent([PROMPT, { inlineData: { mimeType: f.type, data: await toB64(f) } }]);
+  const parts = [PROMPT, { inlineData: { mimeType: f.type, data: await toB64(f) } }];
+  let res;
+  try { res = await model.main.generateContent(parts); }
+  catch (e) {
+    // 주 모델을 쓸 수 없으면(없는 모델·권한·사용량) 예비 모델로 한 번 더
+    if (!model.backup || /DEADLINE|deadline|timeout/i.test(String(e && e.message))) throw e;
+    onProgress('다른 AI 모델로 다시 읽는 중…');
+    res = await model.backup.generateContent(parts);
+  }
   if (usage) await usage.add(day).catch(() => {});
   let j;
   try { j = JSON.parse(res.response.text().replace(/^```(?:json)?|```$/g, '').trim()); } catch (e) { throw new Error('PARSE'); }
-  const src = clean(j.melody);
+  const ts = /^\d+\/\d+$/.test(j.timeSignature || '') ? j.timeSignature : '4/4';
+  const { src, bad, total } = build(j.staves || (j.melody ? [{ measures: String(j.melody).split(/\||\n/) }] : []), ts);
   if (!src) { const err = new Error('NO_MELODY'); err.note = j.note || ''; throw err; }
-  return { src, title: String(j.title || '').slice(0, 40), ts: /^\d+\/\d+$/.test(j.timeSignature || '') ? j.timeSignature : '4/4', confidence: j.confidence || 'medium', note: String(j.note || '').slice(0, 200) };
+  return { src, title: String(j.title || '').slice(0, 40), ts, confidence: j.confidence || 'medium', note: String(j.note || '').slice(0, 200), bad, total };
 }
 
 export const DAILY_LIMIT = AI_DAILY_LIMIT;
