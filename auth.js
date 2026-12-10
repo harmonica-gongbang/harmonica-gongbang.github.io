@@ -28,6 +28,9 @@ if (M) (async () => {
         }
       },
       logout() { return A.signOut(auth); },
+      // 악보 사진 인식 사용 횟수 (하루 단위)
+      async getUse(day) { if (!uid) return 0; const s = await D.get(D.ref(db, 'users/' + uid + '/aiUse/' + day)); return s.val() || 0; },
+      addUse(day) { if (!uid) return Promise.reject(new Error('not signed in')); return D.runTransaction(D.ref(db, 'users/' + uid + '/aiUse/' + day), n => (n || 0) + 1); },
       // upd: { 악보id: 악보 | null(삭제) }
       patch(upd) {
         if (!uid) return Promise.reject(new Error('not signed in'));

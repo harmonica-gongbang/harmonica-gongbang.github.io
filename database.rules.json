@@ -30,6 +30,11 @@
             ".validate": "$id.matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.child('title').isString() && newData.child('title').val().length <= 40 && newData.child('src').isString() && newData.child('src').val().length <= 20000"
           }
         },
+        "aiUse": {
+          "$day": {
+            ".validate": "$day.matches(/^\\d{4}-\\d{2}-\\d{2}$/) && newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 1) && newData.val() <= 10"
+          }
+        },
         "$other": {
           ".validate": false
         }

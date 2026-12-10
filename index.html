@@ -245,12 +245,37 @@ thead th{font:600 15px "IBM Plex Mono",monospace}
 .acct{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:15px}
 .acct[hidden]{display:none}.acct p{margin:0;flex:1 1 240px}.acct button{min-height:40px;padding:0 14px;font-size:14px}
 .acct .merge{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px;border-top:1px dashed var(--line)}.acct .merge span{flex:1 1 220px}
+.conv{margin:0 0 16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.conv[hidden]{display:none}
+.conv-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}.conv h3{margin:0;font-size:17px;font-weight:500}
+.conv-tabs{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.conv-tabs button{border:0;border-radius:0;min-height:38px;font-size:14px;background:var(--card)}
+.conv-tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.conv-body{margin-top:12px}.conv-body[hidden]{display:none}.conv-body .hint{margin:8px 0 0;font-size:13px}
+.conv-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.filebtn.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}.filebtn.off{opacity:.45;pointer-events:none}
+.conv-range{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.conv-range input,.conv-range select{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--bg);font-size:15px}.conv-range input{width:5em}
+.conv-prog{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px}.conv-prog[hidden]{display:none}.conv-prog progress{flex:0 1 220px;accent-color:var(--red)}
+.conv-out{margin:10px 0 0;font-size:14px}.conv-out:empty{display:none}.conv-out a{color:var(--red)}.conv-out .warn{color:var(--wood)}
 .mine-empty{padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}
 </style>
 <section class="band" id="mine"><div class="wrap">
 <h2>내 악보</h2>
 <p class="lead">직접 만든 악보를 저장해 두고 언제든 다시 불러올 수 있어요. 로그인하지 않으면 이 브라우저에만 보관되고, Google 계정으로 로그인하면 휴대폰·PC 어디서나 같은 악보를 볼 수 있어요.</p>
 <div class="acct" id="acct" hidden></div>
+<div class="conv" id="conv" hidden>
+ <div class="conv-head"><h3>음악·악보로 새 악보 만들기</h3><span class="conv-tabs" role="group" aria-label="가져올 형태"><button type="button" data-c="audio" aria-pressed="true">음원 파일</button><button type="button" data-c="sheet" aria-pressed="false">악보 사진·PDF</button></span></div>
+ <div class="conv-body" data-p="audio">
+  <div class="conv-row"><label class="filebtn go" id="audioPick">음원 파일 고르기<input type="file" id="audioFile" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" hidden></label>
+  <span class="conv-range"><input type="number" id="aStart" min="0" max="3600" value="0" inputmode="numeric" aria-label="시작 위치(초)">초부터 <select id="aLen" aria-label="변환할 길이"><option value="30">30초</option><option value="60" selected>60초</option><option value="120">2분</option><option value="180">3분</option></select> 동안</span></div>
+  <p class="hint">MP3·M4A·WAV 등. 음원은 <b>이 기기 안에서만</b> 처리되고 어디로도 보내지 않아요. 노래나 악기 하나가 또렷한 곡일수록 정확하고, 반주가 큰 곡은 고칠 부분이 생겨요. 정식으로 구매했거나 직접 녹음한 음원을 써 주세요.</p>
+ </div>
+ <div class="conv-body" data-p="sheet" hidden>
+  <div class="conv-row"><label class="filebtn go" id="sheetPick">악보 사진·PDF 고르기<input type="file" id="sheetFile" accept="image/png,image/jpeg,image/webp,image/heic,application/pdf" hidden></label><span class="hint" id="aiLeft"></span></div>
+  <p class="hint">오선 악보를 똑바로, 밝게 찍을수록 정확해요. 멜로디 한 줄짜리 악보가 가장 잘 맞아요. 파일은 인식을 위해 <b>Google Gemini</b>로 보내지니, 개인정보가 담긴 사진은 올리지 마세요.</p>
+ </div>
+ <div class="conv-prog" id="cvProg" hidden><progress id="cvBar" max="1"></progress><span id="cvMsg" aria-live="polite"></span></div>
+ <p class="conv-out" id="cvOut" aria-live="polite"></p>
+</div>
 <div class="mine-tools"><button id="selAllBtn">전체 선택</button><button id="exportBtn">선택한 악보 내보내기</button><label class="filebtn">파일에서 가져오기<input type="file" id="importFile" accept=".json,application/json" hidden></label><span class="hint" id="mineMsg" aria-live="polite"></span></div>
 <div class="songs" id="mineList"></div>
 </div></section>
@@ -805,7 +830,72 @@ function renderAcct(){
  }
  if(authMsg)h+=`<p class="hint" style="flex-basis:100%">${esc(authMsg)}</p>`;
  box.innerHTML=h;
+ renderConv();
 }
+/* 음악·악보 → 새 악보 (로그인 사용자 전용, 결과는 내 악보에만 추가) */
+let convTab='audio',convBusy=false;
+function renderConv(){
+ const box=$('#conv');if(!authOn){box.hidden=true;return}box.hidden=false;
+ const ok=!!(user&&cloud)&&!convBusy;
+ box.querySelectorAll('.conv-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===convTab)));
+ box.querySelectorAll('.conv-body').forEach(p=>p.hidden=p.dataset.p!==convTab);
+ ['#audioPick','#sheetPick'].forEach(k=>$(k).classList.toggle('off',!ok));
+ $('#aStart').disabled=$('#aLen').disabled=!ok;
+ if(!user&&!convBusy)$('#cvOut').innerHTML='이 기능은 <b>로그인한 분</b>만 쓸 수 있어요. 위의 <b>Google로 로그인</b>을 눌러 주세요.';
+ else if($('#cvOut').dataset.gate)$('#cvOut').textContent='';
+ $('#cvOut').dataset.gate=user?'':'1';
+ if(user&&cloud&&convTab==='sheet')aiLeft();
+}
+async function aiLeft(){try{const m=await import('./sheet2tab.js'),d=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),n=await HGCloud.getUse(d);$('#aiLeft').textContent=`오늘 ${Math.max(0,m.DAILY_LIMIT-n)}번 남음 (하루 ${m.DAILY_LIMIT}번)`}catch(e){$('#aiLeft').textContent=''}}
+function convProg(p,msg){$('#cvProg').hidden=false;if(p==null)$('#cvBar').removeAttribute('value');else $('#cvBar').value=p;$('#cvMsg').textContent=msg||''}
+function addConverted({title,src,ts,bpm}){
+ const a=getMine(),rec={id:newId(a),title:title.slice(0,40),src:src.slice(0,20000),type:S.type,key:S.key,tonic:S.tonic,shift:0,ts:ts||'4/4',updated:Date.now()};
+ stop();Object.assign(S,{src:rec.src,ts:rec.ts,mine:rec.id});if(bpm)S.bpm=Math.max(50,Math.min(200,bpm));
+ S.shift=0;S.shift=best(false);rec.shift=S.shift;a.push(rec);
+ if(!putMine(a))return false;
+ $('#saveName').value=rec.title;$('#saveMsg').textContent=`“${rec.title}”을(를) 변환해 내 악보에 추가했어요. 들어 보며 틀린 음을 고친 뒤 다시 저장하세요.`;
+ sync();save();render();renderMine();return rec;
+}
+async function convRun(kind,file){
+ if(!file||convBusy)return;
+ if(!user||!cloud){$('#cvOut').textContent='로그인한 뒤에 쓸 수 있어요.';return}
+ convBusy=true;renderConv();$('#cvOut').textContent='';
+ const base=file.name.replace(/\.[^.]+$/,'').slice(0,30)||'새 악보';
+ try{
+  if(kind==='audio'){
+   if(file.size>60e6)throw new Error('SIZE');
+   const {transcribe}=await import('./audio2tab.js');
+   const r=await transcribe(file,{start:Math.max(0,+$('#aStart').value||0),len:+$('#aLen').value||60,onProgress:(p,m)=>convProg(p,m)});
+   const rec=addConverted({title:base+' (음원)',src:r.src,ts:'4/4',bpm:r.bpm});
+   if(!rec)throw new Error('SAVE');
+   $('#cvOut').innerHTML=`“${esc(rec.title)}”을(를) 만들어 내 악보에 추가했어요. 음 ${r.notes}개, 빠르기 약 ${r.bpm} BPM (${Math.round(r.start)}~${Math.round(r.start+r.used)}초 구간). <a href="#make">악보 만들기에서 확인하기</a><br><span class="warn">자동 변환이라 박자나 음이 틀릴 수 있어요. 들어 보며 고쳐 주세요.</span>`;
+  }else{
+   const m=await import('./sheet2tab.js');
+   const r=await m.readSheet(file,{usage:{used:d=>HGCloud.getUse(d),add:d=>HGCloud.addUse(d)},onProgress:msg=>convProg(null,msg)});
+   const rec=addConverted({title:(r.title||base)+' (악보)',src:r.src,ts:r.ts});
+   if(!rec)throw new Error('SAVE');
+   $('#cvOut').innerHTML=`“${esc(rec.title)}”을(를) 만들어 내 악보에 추가했어요 (${esc(r.ts)} 박자). <a href="#make">악보 만들기에서 확인하기</a><br><span class="warn">${r.confidence==='low'?'인식이 불확실한 부분이 많아요. ':''}${esc(r.note||'')} 원본 악보와 비교하며 고쳐 주세요.</span>`;
+   aiLeft();
+  }
+ }catch(e){
+  const c=e&&e.message||'',code=e&&e.code||'';
+  $('#cvOut').innerHTML='<span class="warn">'+esc(
+   c==='NO_MELODY'?(e.note||'멜로디를 찾지 못했어요. 다른 구간이나 더 또렷한 파일로 해 보세요.'):
+   c==='LIMIT'?'오늘 악보 인식 횟수를 모두 썼어요. 내일 다시 쓸 수 있어요.':
+   c==='TYPE'?'PNG·JPG·WEBP·HEIC 사진이나 PDF 파일만 쓸 수 있어요.':
+   c==='SIZE'?'파일이 너무 커요. 음원은 60MB, 악보는 15MB 이하로 올려 주세요.':
+   c==='PARSE'?'AI 답을 읽지 못했어요. 한 번 더 시도해 주세요.':
+   c==='SAVE'?'내 악보에 저장하지 못했어요. 잠시 후 다시 시도해 주세요.':
+   /EncodingError|decode/i.test(c+e?.name)?'이 음원 파일은 읽을 수 없어요. MP3나 WAV로 해 보세요.':
+   /quota|429|resource-exhausted|RESOURCE_EXHAUSTED/i.test(c+code)?'지금 AI 사용량이 많아요. 잠시 후 다시 시도해 주세요.':
+   /app-check|appCheck|403|permission/i.test(c+code)?'AI 기능이 아직 준비되지 않았어요(운영자 설정 필요).':
+   '변환하지 못했어요. 잠시 후 다시 시도해 주세요.')+'</span>';
+  console.warn('convert failed',e);
+ }finally{convBusy=false;$('#cvProg').hidden=true;renderConv()}
+}
+$('#conv').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||convBusy)return;convTab=b.dataset.c;$('#cvOut').textContent='';renderConv()});
+$('#audioFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';convRun('audio',f)});
+$('#sheetFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';convRun('sheet',f)});
 window.HGMine={
  ready(){authOn=true;renderAcct()},
  setUser(u){const was=user&&user.uid;user=u;if(!u||u.uid!==was){cloud=null;mergeAsk=0}authMsg='';renderMine();renderAcct()},
