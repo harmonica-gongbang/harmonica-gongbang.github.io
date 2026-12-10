@@ -158,8 +158,8 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 .chips button b{font-weight:600;color:var(--mute)}
 .chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.chips button[aria-pressed=true] b{color:var(--bg)}
 .chlab{align-self:center;font-size:13px;color:var(--mute);margin-right:2px}
-.lv{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;font:700 12px/1 "IBM Plex Mono",monospace;font-style:normal;color:#fff;flex:none}
-.lvD{background:#5f9e6e}.lvC{background:#3b78c4}.lvB{background:#d08a2a}.lvA{background:#c8321f}
+.lv{display:inline-grid;place-items:center;min-width:34px;height:20px;padding:0 5px;border-radius:5px;font:700 12px/1 "IBM Plex Mono",monospace;font-style:normal;color:#fff;flex:none}
+.lv1{background:#5f9e6e}.lv2{background:#3b78c4}.lv3{background:#d08a2a}.lv4{background:#c8321f}
 .song .shead{display:flex;align-items:center;gap:8px;font-size:inherit;color:inherit}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
 .dot.ok{background:#3f9a57}.dot.shift{background:#3b78c4}.dot.tech{background:#d79a2b}.dot.hard{background:#9a958c}
@@ -175,7 +175,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 </style>
 <section class="band" id="find"><div class="wrap">
 <h2>곡 찾기</h2>
-<p class="lead">내 하모니카를 고르면 곡마다 바로 불 수 있는지 알려 드려요. 난이도는 음역·리듬·반음을 기준으로 A(상급)부터 D(입문)까지 매겼어요. 곡을 누르면 위 악보에 불러오고, 연주하기 쉬운 조로 자동으로 맞춥니다. 곡집은 저작권이 끝난 민요·동요·고전 선율만 담았어요.</p>
+<p class="lead">내 하모니카를 고르면 곡마다 바로 불 수 있는지 알려 드려요. 난이도는 음역·리듬·반음을 기준으로 Lv.1(입문)부터 Lv.4(상급)까지 매겼어요. 곡을 누르면 위 악보에 불러오고, 연주하기 쉬운 조로 자동으로 맞춥니다. 곡집은 저작권이 끝난 민요·동요·고전 선율만 담았어요.</p>
 <div class="search">
  <label class="fsel">하모니카<select id="fType"><option value="dia">10홀 다이아토닉</option><option value="chr12">12홀 크로매틱 (C)</option><option value="chr16">16홀 크로매틱 (C)</option><option value="tr21">21홀 트레몰로 (복음)</option><option value="tr24">24홀 트레몰로 (복음)</option></select></label>
  <label class="fsel" id="fKeyWrap">키<select id="fKey"></select></label>
@@ -190,10 +190,10 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 <div class="chips" id="lvchips" role="group" aria-label="난이도로 거르기">
  <span class="chlab">난이도</span>
  <button data-l="all">전체</button>
- <button data-l="D"><i class="lv lvD">D</i>입문 <b></b></button>
- <button data-l="C"><i class="lv lvC">C</i>초급 <b></b></button>
- <button data-l="B"><i class="lv lvB">B</i>중급 <b></b></button>
- <button data-l="A"><i class="lv lvA">A</i>상급 <b></b></button>
+ <button data-l="1"><i class="lv lv1">Lv.1</i>입문 <b></b></button>
+ <button data-l="2"><i class="lv lv2">Lv.2</i>초급 <b></b></button>
+ <button data-l="3"><i class="lv lv3">Lv.3</i>중급 <b></b></button>
+ <button data-l="4"><i class="lv lv4">Lv.4</i>상급 <b></b></button>
 </div>
 <div class="songs" id="songs"></div>
 <p class="ext" id="ext"></p>
@@ -249,46 +249,46 @@ const KEYS=[['G',-5],['Ab',-4],['A',-3],['Bb',-2],['B',-1],['C',0],['Db',1],['D'
 const TON=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const SOL={'도':0,'레':2,'미':4,'파':5,'솔':7,'라':9,'시':11};
 const SONGS=[
- {t:'반짝반짝 작은 별',lv:'D',ts:'4/4',e:'Twinkle Twinkle Little Star',g:'동요 · 프랑스 민요',m:`C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2
+ {t:'반짝반짝 작은 별',lv:'1',ts:'4/4',e:'Twinkle Twinkle Little Star',g:'동요 · 프랑스 민요',m:`C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2
 G4 G4 F4 F4 | E4 E4 D4:2 | G4 G4 F4 F4 | E4 E4 D4:2
 C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2`},
- {t:'떴다 떴다 비행기',lv:'D',ts:'4/4',e:'Mary Had a Little Lamb',g:'동요 · 미국 민요',m:`E4 D4 C4 D4 | E4 E4 E4:2 | D4 D4 D4:2 | E4 G4 G4:2
+ {t:'떴다 떴다 비행기',lv:'1',ts:'4/4',e:'Mary Had a Little Lamb',g:'동요 · 미국 민요',m:`E4 D4 C4 D4 | E4 E4 E4:2 | D4 D4 D4:2 | E4 G4 G4:2
 E4 D4 C4 D4 | E4 E4 E4 E4 | D4 D4 E4 D4 | C4:4`},
- {t:'나비야',lv:'D',ts:'4/4',e:'Hänschen klein',g:'동요 · 독일 민요',m:`G4 E4 E4:2 | F4 D4 D4:2 | C4 D4 E4 F4 | G4 G4 G4:2
+ {t:'나비야',lv:'1',ts:'4/4',e:'Hänschen klein',g:'동요 · 독일 민요',m:`G4 E4 E4:2 | F4 D4 D4:2 | C4 D4 E4 F4 | G4 G4 G4:2
 G4 E4 E4 E4 | F4 D4 D4 D4 | C4 E4 G4 G4 | E4 E4 E4:2
 D4 D4 D4 D4 | D4 E4 F4:2 | E4 E4 E4 E4 | E4 F4 G4:2
 G4 E4 E4:2 | F4 D4 D4:2 | C4 E4 G4 G4 | C4:4`},
- {t:'생일 축하합니다',lv:'C',ts:'3/4',e:'Happy Birthday to You',g:'축하곡 · 힐 자매',m:`G4:0.75 G4:0.25 | A4 G4 C5 | B4:2 G4:0.75 G4:0.25 | A4 G4 D5 | C5:2
+ {t:'생일 축하합니다',lv:'2',ts:'3/4',e:'Happy Birthday to You',g:'축하곡 · 힐 자매',m:`G4:0.75 G4:0.25 | A4 G4 C5 | B4:2 G4:0.75 G4:0.25 | A4 G4 D5 | C5:2
 G4:0.75 G4:0.25 | G5 E5 C5 | B4 A4:2 | F5:0.75 F5:0.25 | E5 C5 D5 | C5:3`},
- {t:'환희의 송가',lv:'C',ts:'4/4',e:'Ode to Joy',g:'클래식 · 베토벤',m:`E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | E4:1.5 D4:0.5 D4:2
+ {t:'환희의 송가',lv:'2',ts:'4/4',e:'Ode to Joy',g:'클래식 · 베토벤',m:`E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | E4:1.5 D4:0.5 D4:2
 E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4:1.5 C4:0.5 C4:2
 D4 D4 E4 C4 | D4 E4:0.5 F4:0.5 E4 C4 | D4 E4:0.5 F4:0.5 E4 D4 | C4 D4 G3:2
 E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4:1.5 C4:0.5 C4:2`},
- {t:'징글벨',lv:'C',ts:'4/4',e:'Jingle Bells',g:'크리스마스 · 피어폰트',m:`E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:0.5 | E4:4
+ {t:'징글벨',lv:'2',ts:'4/4',e:'Jingle Bells',g:'크리스마스 · 피어폰트',m:`E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:0.5 | E4:4
 F4 F4 F4:1.5 F4:0.5 | F4 E4 E4 E4:0.5 E4:0.5 | E4 D4 D4 E4 | D4:2 G4:2
 E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:0.5 | E4:4
 F4 F4 F4 F4 | F4 E4 E4 E4:0.5 E4:0.5 | G4 G4 F4 D4 | C4:4`},
- {t:'고요한 밤 거룩한 밤',lv:'B',ts:'6/8',e:'Silent Night',g:'크리스마스 · 그루버',m:`G4:1.5 A4:0.5 G4 E4:3 | G4:1.5 A4:0.5 G4 E4:3
+ {t:'고요한 밤 거룩한 밤',lv:'3',ts:'6/8',e:'Silent Night',g:'크리스마스 · 그루버',m:`G4:1.5 A4:0.5 G4 E4:3 | G4:1.5 A4:0.5 G4 E4:3
 D5:2 D5 B4:3 | C5:2 C5 G4:3
 A4:2 A4 C5:1.5 B4:0.5 A4 | G4:1.5 A4:0.5 G4 E4:3
 A4:2 A4 C5:1.5 B4:0.5 A4 | G4:1.5 A4:0.5 G4 E4:3
 D5:2 D5 F5:1.5 D5:0.5 B4 | C5:3 E5:3
 C5:1.5 G4:0.5 E4 G4:1.5 F4:0.5 D4 | C4:6`},
- {t:'런던 다리',lv:'C',ts:'4/4',e:'London Bridge Is Falling Down',g:'동요 · 영국 민요',m:`G4:1.5 A4:0.5 G4 F4 | E4 F4 G4:2 | D4 E4 F4:2 | E4 F4 G4:2
+ {t:'런던 다리',lv:'2',ts:'4/4',e:'London Bridge Is Falling Down',g:'동요 · 영국 민요',m:`G4:1.5 A4:0.5 G4 F4 | E4 F4 G4:2 | D4 E4 F4:2 | E4 F4 G4:2
 G4:1.5 A4:0.5 G4 F4 | E4 F4 G4:2 | D4:2 G4:2 | E4 C4:3`},
- {t:'자크 형제 (돌림노래)',lv:'C',ts:'4/4',e:'Frère Jacques',g:'동요 · 프랑스 민요',m:`C5 D5 E5 C5 | C5 D5 E5 C5 | E5 F5 G5:2 | E5 F5 G5:2
+ {t:'자크 형제 (돌림노래)',lv:'2',ts:'4/4',e:'Frère Jacques',g:'동요 · 프랑스 민요',m:`C5 D5 E5 C5 | C5 D5 E5 C5 | E5 F5 G5:2 | E5 F5 G5:2
 G5:0.5 A5:0.5 G5:0.5 F5:0.5 E5 C5 | G5:0.5 A5:0.5 G5:0.5 F5:0.5 E5 C5 | C5 G4 C5:2 | C5 G4 C5:2`},
- {t:'클레멘타인',lv:'B',ts:'3/4',e:'Oh My Darling, Clementine',g:'미국 민요 · 넓고 넓은 바닷가에',m:`C5:0.75 C5:0.25 C5 G4 | E5:0.75 E5:0.25 E5 C5 | C5:0.75 E5:0.25 G5:1.5 G5:0.5 | F5 E5 D5:2
+ {t:'클레멘타인',lv:'3',ts:'3/4',e:'Oh My Darling, Clementine',g:'미국 민요 · 넓고 넓은 바닷가에',m:`C5:0.75 C5:0.25 C5 G4 | E5:0.75 E5:0.25 E5 C5 | C5:0.75 E5:0.25 G5:1.5 G5:0.5 | F5 E5 D5:2
 D5:0.75 E5:0.25 F5:1.5 F5:0.5 | E5 D5 E5 C5 | C5:0.75 E5:0.25 D5:1.5 G4:0.5 | B4 D5 C5:2`},
- {t:'오 수재너',lv:'C',ts:'4/4',e:'Oh! Susanna',g:'미국 민요 · 포스터',m:`C4:0.5 D4:0.5 | E4 G4 G4:1.5 A4:0.5 | G4 E4 C4:1.5 D4:0.5 | E4 E4 D4 C4 | D4:3
+ {t:'오 수재너',lv:'2',ts:'4/4',e:'Oh! Susanna',g:'미국 민요 · 포스터',m:`C4:0.5 D4:0.5 | E4 G4 G4:1.5 A4:0.5 | G4 E4 C4:1.5 D4:0.5 | E4 E4 D4 C4 | D4:3
 C4:0.5 D4:0.5 | E4 G4 G4:1.5 A4:0.5 | G4 E4 C4:1.5 D4:0.5 | E4 E4 D4 D4 | C4:3 R
 F4:2 F4:2 | A4:2 A4 A4 | G4 G4 E4 C4 | D4:3 C4:0.5 D4:0.5
 E4 G4 G4:1.5 A4:0.5 | G4 E4 C4:1.5 D4:0.5 | E4 E4 D4 D4 | C4:4`},
- {t:'성자들의 행진',lv:'C',ts:'4/4',e:'When the Saints Go Marching In',g:'영가 · 미국 전래',m:`R C4 E4 F4 | G4:4 | R C4 E4 F4 | G4:4
+ {t:'성자들의 행진',lv:'2',ts:'4/4',e:'When the Saints Go Marching In',g:'영가 · 미국 전래',m:`R C4 E4 F4 | G4:4 | R C4 E4 F4 | G4:4
 R C4 E4 F4 | G4:2 E4:2 | C4:2 E4:2 | D4:4
 R E4 E4 D4 | C4:3 C4 | E4:2 G4:2 | G4 F4:3
 R E4 E4 F4 | G4:2 E4:2 | C4:2 D4:2 | C4:4`},
- {t:'아리랑',lv:'B',ts:'3/4',e:'Arirang',g:'한국 민요',m:`D4:1.5 E4:0.5 D4:0.5 E4:0.5 | G4:1.5 A4:0.5 G4:0.5 A4:0.5
+ {t:'아리랑',lv:'3',ts:'3/4',e:'Arirang',g:'한국 민요',m:`D4:1.5 E4:0.5 D4:0.5 E4:0.5 | G4:1.5 A4:0.5 G4:0.5 A4:0.5
 B4 A4:1/3 B4:1/3 A4:1/3 G4:0.5 E4:0.5 | D4:1.5 E4:0.5 D4:0.5 E4:0.5
 G4:1.5 A4:0.5 G4:0.5 A4:0.5 | B4:0.5 A4:0.5 G4:0.5 E4:0.5 D4:0.5 E4:0.5
 G4:1.5 A4:0.5 G4 | G4:3
@@ -296,7 +296,7 @@ D5:2 D5 | D5 B4 A4
 B4 A4:1/3 B4:1/3 A4:1/3 G4:0.5 E4:0.5 | D4:1.5 E4:0.5 D4:0.5 E4:0.5
 G4:1.5 A4:0.5 G4:0.5 A4:0.5 | B4:0.5 A4:0.5 G4:0.5 E4:0.5 D4:0.5 E4:0.5
 G4:1.5 A4:0.5 G4 | G4:3`},
- {t:'그린슬리브스',lv:'A',ts:'6/8',e:'Greensleeves',g:'잉글랜드 민요 · 단조',m:`A4 | C5:2 D5 E5:1.5 F5:0.5 E5
+ {t:'그린슬리브스',lv:'4',ts:'6/8',e:'Greensleeves',g:'잉글랜드 민요 · 단조',m:`A4 | C5:2 D5 E5:1.5 F5:0.5 E5
 D5:2 B4 G4:1.5 A4:0.5 B4 | C5:2 A4 A4:1.5 G#4:0.5 A4
 B4:2 G#4 E4:2 A4 | C5:2 D5 E5:1.5 F5:0.5 E5
 D5:2 B4 G4:1.5 A4:0.5 B4 | C5:1.5 B4:0.5 A4 G#4:1.5 F#4:0.5 G#4
@@ -305,7 +305,7 @@ D5:2 B4 G4:1.5 A4:0.5 B4 | C5:2 A4 A4:1.5 G#4:0.5 A4
 B4:2 G#4 E4:3 | G5:3 G5:1.5 F#5:0.5 E5
 D5:2 B4 G4:1.5 A4:0.5 B4 | C5:2 A4 G#4:1.5 F#4:0.5 G#4
 A4:3 A4:3`},
- {t:'스카버러 페어',lv:'A',ts:'3/4',e:'Scarborough Fair',g:'잉글랜드 민요 · 단조풍',m:`E4:2 E4 | B4:2 B4
+ {t:'스카버러 페어',lv:'4',ts:'3/4',e:'Scarborough Fair',g:'잉글랜드 민요 · 단조풍',m:`E4:2 E4 | B4:2 B4
 F#4 G4 F#4 | E4:4
 B4 D5 | E5:2 D5
 B4 C#5 A4 | B4:5
@@ -314,7 +314,7 @@ D5:2 B4 | B4 A4 G4
 F#4 D4:5 | E4:2 B4
 A4:2 G4 | F#4 E4 D4
 E4:6`},
- {t:'홍하의 골짜기',lv:'B',ts:'4/4',e:'Red River Valley',g:'미국 민요',m:`D4 G4 | B4:2 B4 B4
+ {t:'홍하의 골짜기',lv:'3',ts:'4/4',e:'Red River Valley',g:'미국 민요',m:`D4 G4 | B4:2 B4 B4
 B4:2 A4 B4 | A4 G4:5
 D4 G4 | B4:2 G4 B4
 D5:2 C5 B4 | A4:6
@@ -322,12 +322,12 @@ D5 C5 | B4:2 B4 A4
 G4:2 A4 B4 | D5 C5:5
 F#4 E4 | D4:2 F#4 G4
 A4:2 B4 A4 | G4:6`},
- {t:'석별의 정',lv:'B',ts:'4/4',e:'Auld Lang Syne',g:'스코틀랜드 민요',m:`D4:0.5 | G4:0.75 G4:0.25 G4:0.75 B4:0.25 A4:0.75 G4:0.25 A4:0.75 B4:0.25
+ {t:'석별의 정',lv:'3',ts:'4/4',e:'Auld Lang Syne',g:'스코틀랜드 민요',m:`D4:0.5 | G4:0.75 G4:0.25 G4:0.75 B4:0.25 A4:0.75 G4:0.25 A4:0.75 B4:0.25
 G4:0.25 G4:0.75 B4:0.75 D5:0.25 E5 G5 | D5:0.75 B4:0.25 B4:0.75 G4:0.25 A4:0.75 G4:0.25 A4:0.5 B4:0.5
 G4:0.5 E4:0.5 E4:0.5 D4:0.5 G4:1.5 E5:0.5 | D5:0.25 B4:0.75 B4:0.75 G4:0.25 A4:0.75 G4:0.25 A4:0.5 B4:0.5
 D5:0.25 B4:0.75 B4:0.75 G4:0.25 B4 E5 | D5:0.25 B4:0.75 B4:0.75 G4:0.25 A4:0.75 G4:0.25 A4:0.5 B4:0.5
 G4:0.25 E4:0.75 E4:0.75 D4:0.25 G4:2`},
- {t:'어메이징 그레이스',lv:'B',ts:'3/4',e:'Amazing Grace',g:'찬송가 · 미국 전래 선율',m:`D4 | G4:2 B4:0.5 G4:0.5
+ {t:'어메이징 그레이스',lv:'3',ts:'3/4',e:'Amazing Grace',g:'찬송가 · 미국 전래 선율',m:`D4 | G4:2 B4:0.5 G4:0.5
 B4:2 A4 | G4:2 E4
 D4:2 D4 | G4:2 B4:0.5 G4:0.5
 B4:2 A4 | D5:4
@@ -335,7 +335,7 @@ R B4 | D5:1.5 B4:0.5 D5:0.5 B4:0.5
 G4:2 D4 | E4:1.5 G4:0.5 G4:0.5 E4:0.5
 D4:2 D4 | G4:2 B4:0.5 G4:0.5
 B4:2 A4 | G4:5`},
- {t:'로크 로먼드',lv:'B',ts:'2/4',e:'Loch Lomond',g:'스코틀랜드 민요',m:`D4:0.5 | G4 G4:0.5 A4:0.5
+ {t:'로크 로먼드',lv:'3',ts:'2/4',e:'Loch Lomond',g:'스코틀랜드 민요',m:`D4:0.5 | G4 G4:0.5 A4:0.5
 B4 B4:0.5 G4:0.5 | A4 A4:0.5 G4:0.5
 E4 D4:0.5 E4:0.5 | G4 G4
 G4 B4:0.5 D5:0.5 | E5:2
@@ -344,7 +344,7 @@ B4 B4:0.5 D5:0.5 | C5:0.5 B4:0.5 A4:0.5 G4:0.5
 E4 D4:0.5 E4:0.5 | G4 B4:0.5 D5:0.5
 E5 D5:0.5 B4:0.5 | A4:2
 G4:1.5`},
- {t:'캠프타운 경마',lv:'C',ts:'4/4',e:'Camptown Races',g:'미국 민요 · 포스터',m:`D5 D5 B4 D5 | E5 D5 B4:2
+ {t:'캠프타운 경마',lv:'2',ts:'4/4',e:'Camptown Races',g:'미국 민요 · 포스터',m:`D5 D5 B4 D5 | E5 D5 B4:2
 B4 A4:3 | B4 A4:3
 D5 D5 B4 D5 | E5 D5 B4:2
 A4 A4 B4 A4 | G4:4
@@ -352,7 +352,7 @@ G4:1.5 G4:0.5 B4 D5 | G5:4
 E5:1.5 E5:0.5 G5 E5 | D5:4
 D5 D5 B4:0.5 B4:0.5 D5:0.5 D5:0.5 | E5 D5 B4:2
 A4 A4 B4 A4 | G4:4`},
- {t:'양키 두들',lv:'B',ts:'2/4',e:'Yankee Doodle',g:'미국 민요',m:`A4:1/6 B4:1/6 C#5:1/6 | D5:0.5 D5:0.5 E5:0.5 F#5:0.5
+ {t:'양키 두들',lv:'3',ts:'2/4',e:'Yankee Doodle',g:'미국 민요',m:`A4:1/6 B4:1/6 C#5:1/6 | D5:0.5 D5:0.5 E5:0.5 F#5:0.5
 D5:0.5 F#5:0.5 E5:0.5 A4:0.5 | D5:0.5 D5:0.5 E5:0.5 F#5:0.5
 D5 C#5 | D5:0.5 D5:0.5 E5:0.5 F#5:0.5
 G5:0.5 F#5:0.5 E5:0.5 D5:0.5 | C#5:0.5 A4:0.5 B4:0.5 C#5:0.5
@@ -370,14 +370,14 @@ B4:0.75 C#5:0.25 B4:0.5 A4:0.5 | B4:0.5 C#5:0.5 D5:0.5 B4:0.5
 A4:0.75 B4:0.25 A4:0.5 G4:0.5 | F#4 A4
 B4:0.75 C#5:0.25 B4:0.5 A4:0.5 | B4:0.5 C#5:0.5 D5:0.5 B4:0.5
 A4:0.5 D5:0.5 C#5:0.5 E5:0.5 | D5 D5:0.5`},
- {t:'소나무야 소나무야',lv:'C',ts:'3/4',e:'O Tannenbaum',g:'크리스마스 · 독일 민요',m:`G3:0.5 | C4:0.5 C4:0.5 C4:1.5 G3:0.5
+ {t:'소나무야 소나무야',lv:'2',ts:'3/4',e:'O Tannenbaum',g:'크리스마스 · 독일 민요',m:`G3:0.5 | C4:0.5 C4:0.5 C4:1.5 G3:0.5
 D4:0.5 D4:0.5 D4:1.5 G3:0.5 | E4:0.5 C4:0.5 F4 E4
 D4 C4 R:0.5 G4:0.5 | G4:0.5 G4:0.5 G4:1.5 A4:0.5
 F4:0.5 F4:0.5 F4:1.5 F4:0.5 | E4:0.5 E4:0.5 E4:1.5 E4:0.5
 D4:0.5 D4:0.5 D4:1.5 G3:0.5 | C4:0.5 C4:0.5 C4:1.5 G3:0.5
 D4:0.5 D4:0.5 D4:1.5 G3:0.5 | E4:0.5 C4:0.5 F4 E4
 D4 C4:2`},
- {t:'데크 더 홀스',lv:'B',ts:'4/4',e:'Deck the Halls',g:'크리스마스 · 웨일스 민요',m:`G5:1.5 F5:0.5 E5 D5 | C5 D5 E5 C5
+ {t:'데크 더 홀스',lv:'3',ts:'4/4',e:'Deck the Halls',g:'크리스마스 · 웨일스 민요',m:`G5:1.5 F5:0.5 E5 D5 | C5 D5 E5 C5
 D5:0.5 E5:0.5 F5:0.5 D5:0.5 E5:1.5 D5:0.5 | C5 B4 C5:2
 G5:1.5 F5:0.5 E5 D5 | C5 D5 E5 C5
 D5:0.5 E5:0.5 F5:0.5 D5:0.5 E5:1.5 D5:0.5 | C5 B4 C5:2
@@ -385,7 +385,7 @@ D5:1.5 E5:0.5 F5 D5 | E5:1.5 F5:0.5 G5 D5
 E5:0.5 F#5:0.5 G5 A5:0.5 B5:0.5 C6 | B5 A5 G5:2
 G5:1.5 F5:0.5 E5 D5 | C5 D5 E5 C5
 A5:0.5 A5:0.5 A5:0.5 A5:0.5 G5:1.5 F5:0.5 | E5 D5 C5:2`},
- {t:'오 베들레헴 작은 골',lv:'B',ts:'4/4',e:'O Little Town of Bethlehem',g:'크리스마스 · 레드너',m:`A4 | A4 A4 G#4 A4
+ {t:'오 베들레헴 작은 골',lv:'3',ts:'4/4',e:'O Little Town of Bethlehem',g:'크리스마스 · 레드너',m:`A4 | A4 A4 G#4 A4
 C5 Bb4 D4 G4 | F4 E4:0.5 F4:0.5 G4 C4
 A4:2 R A4 | A4 A4 D5 C5
 C5 Bb4 D4 G4 | F4 E4:0.5 F4:0.5 A4:1.5 G4:0.5
@@ -394,18 +394,18 @@ E4:2 E4 E4 | D4 E4 F4 G4
 A4:3 A4 | A4 A4 G#4 A4
 C5 Bb4 D4 D5 | C5 F4 A4:1.5 G4:0.5
 F4:3`},
- {t:'우리 모두 즐거운 성탄',lv:'C',ts:'3/4',e:'We Wish You a Merry Christmas',g:'크리스마스 · 잉글랜드 민요',m:`G4 | C5 C5:0.5 D5:0.5 C5:0.5 B4:0.5
+ {t:'우리 모두 즐거운 성탄',lv:'2',ts:'3/4',e:'We Wish You a Merry Christmas',g:'크리스마스 · 잉글랜드 민요',m:`G4 | C5 C5:0.5 D5:0.5 C5:0.5 B4:0.5
 A4 A4 A4 | D5 D5:0.5 E5:0.5 D5:0.5 C5:0.5
 B4 G4 G4 | E5 E5:0.5 F5:0.5 E5:0.5 D5:0.5
 C5 A4 G4:0.5 G4:0.5 | A4 D5 B4
 C5:3`},
- {t:'노를 저어라',lv:'D',ts:'6/8',e:'Row, Row, Row Your Boat',g:'동요 · 미국 전래',m:`C4:3 C4:3 | C4:2 D4 E4:3
+ {t:'노를 저어라',lv:'1',ts:'6/8',e:'Row, Row, Row Your Boat',g:'동요 · 미국 전래',m:`C4:3 C4:3 | C4:2 D4 E4:3
 E4:2 D4 E4:2 F4 | G4:6
 C5 C5 C5 G4 G4 G4 | E4 E4 E4 C4 C4 C4
 G4:2 F4 E4:2 D4 | C4:6`},
- {t:'핫 크로스 번',lv:'D',ts:'4/4',e:'Hot Cross Buns',g:'동요 · 영국 전래',m:`E4 D4 C4:2 | E4 D4 C4:2
+ {t:'핫 크로스 번',lv:'1',ts:'4/4',e:'Hot Cross Buns',g:'동요 · 영국 전래',m:`E4 D4 C4:2 | E4 D4 C4:2
 C4:0.5 C4:0.5 C4:0.5 C4:0.5 D4:0.5 D4:0.5 D4:0.5 D4:0.5 | E4 D4 C4:2`},
- {t:'달빛 아래서',lv:'D',ts:'4/4',e:'Au Clair de la Lune',g:'동요 · 프랑스 민요',m:`C4 C4 C4 D4 | E4:2 D4:2
+ {t:'달빛 아래서',lv:'1',ts:'4/4',e:'Au Clair de la Lune',g:'동요 · 프랑스 민요',m:`C4 C4 C4 D4 | E4:2 D4:2
 C4 E4 D4 D4 | C4:4
 C4 C4 C4 D4 | E4:2 D4:2
 C4 E4 D4 D4 | C4:4
@@ -413,7 +413,7 @@ D4 D4 D4 D4 | A3:2 A3:2
 D4 C4 B3 A3 | G3:4
 C4 C4 C4 D4 | E4:2 D4:2
 C4 E4 D4 D4 | C4:4`},
- {t:'엘리제를 위하여 (주제)',lv:'A',ts:'3/8',e:'Für Elise',g:'클래식 · 베토벤',m:`E5:0.5 D#5:0.5 | E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5
+ {t:'엘리제를 위하여 (주제)',lv:'4',ts:'3/8',e:'Für Elise',g:'클래식 · 베토벤',m:`E5:0.5 D#5:0.5 | E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5
 A4 R:0.5 C4:0.5 E4:0.5 A4:0.5 | B4 R:0.5 E4:0.5 G#4:0.5 B4:0.5
 C5 R:0.5 E4:0.5 E5:0.5 D#5:0.5 | E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5
 A4 R:0.5 C4:0.5 E4:0.5 A4:0.5 | B4 R:0.5 E4:0.5 C5:0.5 B4:0.5
@@ -668,14 +668,14 @@ function songFit(song){
 }
 function songs(){
  $('#fType').value=S.type;$('#fKey').value=S.key;$('#fKeyWrap').hidden=S.type[0]==='c';
- const q=$('#q').value.trim().toLowerCase(),flt=S.sf||'all',lvf=S.lvf||'all',RANK={ok:0,shift:1,tech:2,hard:3},LR={D:0,C:1,B:2,A:3};
+ const q=$('#q').value.trim().toLowerCase(),flt=S.sf||'all',lvf=/^[1-4]$/.test(S.lvf)?S.lvf:'all',RANK={ok:0,shift:1,tech:2,hard:3},LR={1:0,2:1,3:2,4:3};
  const all=SONGS.map((s,i)=>({s,i,f:songFit(s)})),byQ=all.filter(x=>!q||(x.s.t+x.s.e+x.s.g).toLowerCase().includes(q)),byName=byQ.filter(x=>lvf==='all'||x.s.lv===lvf);
- const lc={all:byQ.length,A:0,B:0,C:0,D:0};byQ.forEach(x=>lc[x.s.lv]++);
+ const lc={all:byQ.length,1:0,2:0,3:0,4:0};byQ.forEach(x=>lc[x.s.lv]++);
  document.querySelectorAll('#lvchips button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.l===lvf));const e=b.querySelector('b');if(e)e.textContent=lc[b.dataset.l]});
  const cnt={all:byName.length,ok:0,shift:0,tech:0};byName.forEach(x=>{cnt[x.f.k==='hard'?'tech':x.f.k]++});
  document.querySelectorAll('#chips button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.f===flt));b.querySelector('b').textContent=cnt[b.dataset.f]});
  const f=byName.filter(x=>flt==='all'||(flt==='tech'?(x.f.k==='tech'||x.f.k==='hard'):x.f.k===flt)).sort((a,b)=>RANK[a.f.k]-RANK[b.f.k]||LR[a.s.lv]-LR[b.s.lv]||a.i-b.i);
- $('#songs').innerHTML=f.map(({s,i,f})=>`<button class="song" data-s="${i}"><span class="shead"><i class="lv lv${esc(s.lv)}" title="난이도 ${esc(s.lv)}">${esc(s.lv)}</i><strong>${esc(s.t)}</strong></span><span class="fit"><i class="dot ${f.k}"></i>${esc(f.t)}</span><span>${esc(s.e)} · ${esc(s.g)}</span><span class="ts">${esc(s.ts||'')} 박자</span><em>${esc(s.m.split('\n')[0])}</em></button>`).join('')
+ $('#songs').innerHTML=f.map(({s,i,f})=>`<button class="song" data-s="${i}"><span class="shead"><i class="lv lv${esc(s.lv)}" title="난이도 레벨 ${esc(s.lv)}">Lv.${esc(s.lv)}</i><strong>${esc(s.t)}</strong></span><span class="fit"><i class="dot ${f.k}"></i>${esc(f.t)}</span><span>${esc(s.e)} · ${esc(s.g)}</span><span class="ts">${esc(s.ts||'')} 박자</span><em>${esc(s.m.split('\n')[0])}</em></button>`).join('')
   ||`<div class="none">${q?`곡집에 “${esc(q)}”이(가) 없어요.`:'이 조건에 맞는 곡이 없어요. 다른 하모니카나 “전체”를 골라 보세요.'} 악보의 음을 그대로 위 입력칸에 적으면 탭으로 바꿔 드립니다.</div>`;
  $('#ext').innerHTML=`찾는 곡이 없나요? <a href="https://www.google.com/search?q=${encodeURIComponent((q?q+' ':'')+'하모니카 악보 계이름')}" target="_blank" rel="noopener">웹에서 “${esc(q?q+' ':'')}하모니카 악보” 찾아보기</a> — 찾은 계이름이나 숫자보를 위에 붙여 넣으면 내 하모니카용 탭으로 바뀝니다.`;
 }
