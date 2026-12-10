@@ -122,6 +122,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
  </div>
  <div class="panel">
   <label for="src" class="lbl">멜로디</label>
+  <div class="shared" id="shared" hidden></div>
   <textarea id="src" spellcheck="false" placeholder="예) 도 도 솔 솔 라 라 솔"></textarea>
   <p class="hint">도레미, C4 E4 G4, 1 3 5 중 편한 방식으로 띄어 쓰세요. 길게 끄는 음은 <code>솔:2</code>처럼 박자를 붙입니다. 아래 건반으로 눌러서 넣어도 돼요.</p>
   <div class="pad" id="pad" tabindex="0" aria-label="도레미 건반 입력">
@@ -141,6 +142,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
    <label for="saveName" class="sr">악보 이름</label>
    <input id="saveName" maxlength="40" placeholder="악보 이름 (예: 우리 엄마 애창곡)" autocomplete="off">
    <button id="saveBtn">내 악보에 저장</button>
+   <button id="shareBtn" title="이 악보를 여는 링크를 만들어 복사해요">공유 링크</button>
   </div>
   <p class="hint" id="saveMsg" aria-live="polite"></p>
   <details class="adv" id="adv"><summary>고급 설정<span id="advSum"></span></summary>
@@ -244,7 +246,7 @@ thead th{font:600 15px "IBM Plex Mono",monospace}
 .mcard.sel{background:color-mix(in srgb,var(--red) 6%,var(--card))}
 .mcard h3{margin:0;font-size:17px;overflow-wrap:anywhere}.mcard .meta{font-size:13px;color:var(--mute)}
 .mcard em{font-style:normal;font:600 13px "IBM Plex Mono",monospace;color:var(--wood);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mineList{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+#mineList{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .mcard .btns{display:flex;gap:6px;margin-top:auto;padding-top:4px}.mcard .btns button{min-height:38px;padding:0 10px;font-size:14px;white-space:nowrap}.mcard .btns button:first-child{flex:1}
 .mcard .btns .del.sure{background:var(--red);border-color:var(--red);color:#fff}
 .mcard input{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg)}
@@ -288,6 +290,9 @@ thead th{font:600 15px "IBM Plex Mono",monospace}
 .pad-auto{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;font-size:14px!important;color:var(--ink)!important;margin-left:auto}
 .pad-help{margin:8px 0 0;font-size:12px;color:var(--mute);line-height:1.8}
 .pad-help kbd{display:inline-block;min-width:1.4em;padding:0 4px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;font:11px "IBM Plex Mono",monospace;text-align:center;background:var(--bg);color:var(--ink)}
+.shared{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:0 0 10px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--red) 40%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--red) 6%,var(--card));font-size:14px}
+.shared[hidden]{display:none}.shared p{margin:0;flex:1 1 220px}.shared button{min-height:36px;padding:0 12px;font-size:14px}
+.sharebox{display:flex;gap:6px;margin-top:6px}.sharebox input{flex:1;min-width:0;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:12px "IBM Plex Mono",monospace;background:var(--bg)}
 .mine-empty{padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}
 </style>
 <section class="band" id="mine"><div class="wrap">
@@ -1368,7 +1373,40 @@ $('#harp').addEventListener('click',e=>{const r=e.target.closest('.hit');if(!r)r
 $('#keyList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;S.key=b.dataset.k;S.shift=best(true);sync();render()});
 const loadSong=i=>{if(!SONGS[i])return;stop();S.src=twoBars(SONGS[i].m);S.ts=SONGS[i].ts||'';S.mine='';if($('#saveName'))$('#saveName').value=SONGS[i].t;if($('#saveMsg'))$('#saveMsg').textContent='';S.shift=0;S.shift=best(false);render();$('#make').scrollIntoView({behavior:'smooth'})};
 $('#songs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)loadSong(+b.dataset.s)});
-const fromHash=()=>{const h=location.hash.match(/^#song-(\d+)$/);if(h)loadSong(+h[1])};addEventListener('hashchange',fromHash);
+/* 링크로 공유: 악보 내용을 주소(# 뒤)에 압축해 담음. 서버에 저장하지 않음 */
+const b64u={enc:u=>{let t='';for(let i=0;i<u.length;i++)t+=String.fromCharCode(u[i]);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+ dec:s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))};
+const zpipe=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new T('deflate-raw'))).arrayBuffer());
+async function packShare(o){const raw=new TextEncoder().encode(JSON.stringify(o));
+ if(window.CompressionStream){try{return 'z'+b64u.enc(await zpipe(raw,CompressionStream))}catch(e){}}return 'j'+b64u.enc(raw)}
+async function unpackShare(s){let u=b64u.dec(s.slice(1));if(s[0]==='z')u=await zpipe(u,DecompressionStream);else if(s[0]!=='j')throw new Error('format');return JSON.parse(new TextDecoder().decode(u))}
+const shareURL=async rec=>location.origin+location.pathname+'#s='+await packShare({v:1,t:rec.title,m:rec.src,y:rec.type,k:rec.key,o:rec.tonic,s:rec.shift,ts:rec.ts});
+async function shareScore(rec,out){
+ if(!rec.src||!rec.src.trim()){out.textContent='공유할 멜로디가 없어요.';return}
+ const url=await shareURL(rec);
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:rec.title+' · 하모니카 공방',url});out.textContent='공유했어요.';return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(url);out.innerHTML=`“${esc(rec.title)}” 공유 링크를 복사했어요. 메신저나 메일에 붙여 넣어 보내세요.`}
+ catch(e){out.innerHTML=`아래 링크를 복사해서 보내세요.<span class="sharebox"><input readonly value="${esc(url)}" aria-label="공유 링크"></span>`;const i=out.querySelector('input');i.focus();i.select()}
+}
+let sharedPrev=null;
+async function openShared(code){
+ let o;try{o=await unpackShare(code)}catch(e){$('#shared').hidden=false;$('#shared').innerHTML='<p>공유 링크가 손상되어 열 수 없어요. 링크 전체가 복사됐는지 확인해 주세요.</p><button data-x="close">닫기</button>';return}
+ const src=String(o.m||'').replace(/[\u0000-\u0009\u000b-\u001f]/g,'').slice(0,20000);if(!src.trim())return;
+ const title=String(o.t||'공유받은 악보').slice(0,40);
+ sharedPrev={src:S.src,type:S.type,key:S.key,tonic:S.tonic,shift:S.shift,ts:S.ts,mine:S.mine,name:$('#saveName').value};
+ stop();Object.assign(S,{src,type:TYPEN[o.y]?o.y:S.type,key:KEYS.some(k=>k[0]===o.k)?o.k:'C',tonic:TON.includes(o.o)?o.o:'C',shift:Math.max(-24,Math.min(24,+o.s||0)),ts:/^\d+\/\d+$/.test(o.ts||'')?o.ts:'',mine:''});
+ $('#saveName').value=title;$('#saveMsg').textContent='';sync();save();render();
+ history.replaceState(null,'',location.pathname+location.search);
+ $('#shared').hidden=false;$('#shared').innerHTML=`<p>“<b>${esc(title)}</b>” 악보를 공유받았어요.</p><button class="go" data-x="save">내 악보에 저장</button>${sharedPrev.src.trim()&&sharedPrev.src!==src?'<button data-x="back">원래 작업으로</button>':''}<button data-x="close">닫기</button>`;
+ $('#make').scrollIntoView({behavior:'smooth'});
+}
+$('#shared').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;
+ if(b.dataset.x==='save'){saveScore();$('#shared').hidden=true}
+ else if(b.dataset.x==='back'&&sharedPrev){stop();const p=sharedPrev;Object.assign(S,{src:p.src,type:p.type,key:p.key,tonic:p.tonic,shift:p.shift,ts:p.ts,mine:p.mine});$('#saveName').value=p.name;sync();save();render();$('#shared').hidden=true}
+ else $('#shared').hidden=true;
+});
+$('#shareBtn').addEventListener('click',()=>shareScore({title:($('#saveName').value.trim()||'내 악보').slice(0,40),src:S.src,type:S.type,key:S.key,tonic:S.tonic,shift:S.shift,ts:S.ts||''},$('#saveMsg')));
+const fromHash=()=>{const h=location.hash.match(/^#song-(\d+)$/);if(h)loadSong(+h[1]);else if(/^#s=/.test(location.hash))openShared(location.hash.slice(3))};addEventListener('hashchange',fromHash);
 $('#q').addEventListener('input',songs);
 $('#fType').addEventListener('change',e=>{S.type=e.target.value;sync();hint();stop();render()});
 $('#fKey').addEventListener('change',e=>{S.key=e.target.value;sync();stop();render()});
@@ -1508,7 +1546,7 @@ function renderMine(){
   <div class="mtop">${mineEdit===m.id?`<input class="rn" value="${esc(m.title)}" maxlength="40" aria-label="새 이름">`:`<h3>${esc(m.title)}</h3>`}<label class="pick" title="내보낼 악보로 선택"><input type="checkbox" data-a="sel"${mineSel.has(m.id)?' checked':''} aria-label="${esc(m.title)} 선택"></label></div>
   <span class="meta">${esc(TYPEN[m.type]||'')}${m.type&&m.type[0]!=='c'?' · '+esc(m.key||'C')+'키':''} · ${esc(new Date(m.updated||0).toLocaleDateString('ko-KR'))}</span>
   <em>${esc((m.src.split('\n')[0]||'').slice(0,60))}</em>
-  <span class="btns">${mineEdit===m.id?'<button data-a="rnok">이름 저장</button><button data-a="rnno">취소</button>':`<button data-a="load" class="go">불러오기</button><button data-a="rn">이름 변경</button><button data-a="del" class="del${mineDel===m.id&&Date.now()-mineDelT<4000?' sure':''}">${mineDel===m.id&&Date.now()-mineDelT<4000?'정말 삭제':'삭제'}</button>`}</span>
+  <span class="btns">${mineEdit===m.id?'<button data-a="rnok">이름 저장</button><button data-a="rnno">취소</button>':`<button data-a="load" class="go">불러오기</button><button data-a="share">공유</button><button data-a="rn">이름 변경</button><button data-a="del" class="del${mineDel===m.id&&Date.now()-mineDelT<4000?' sure':''}">${mineDel===m.id&&Date.now()-mineDelT<4000?'정말 삭제':'삭제'}</button>`}</span>
  </div>`).join(''):'<div class="mine-empty">아직 저장한 악보가 없어요. 위에서 멜로디를 만들고 <b>내 악보에 저장</b>을 눌러 보세요.</div>';
  for(const k of [...mineSel])if(!a.some(x=>x.id===k))mineSel.delete(k);
  const all=a.length&&a.every(x=>mineSel.has(x.id));
@@ -1522,6 +1560,7 @@ $('#mineList').addEventListener('click',e=>{
  const id=card.dataset.id,a=getMine(),m=a.find(x=>x.id===id);if(!m)return;
  if(b.dataset.a==='sel'){if(b.checked)mineSel.add(id);else mineSel.delete(id);$('#mineMsg').textContent='';renderMine();return}
  if(b.dataset.a==='load'){stop();Object.assign(S,{src:m.src,type:m.type||S.type,key:m.key||'C',tonic:m.tonic||'C',shift:m.shift||0,ts:m.ts||'',mine:m.id});$('#saveName').value=m.title;$('#saveMsg').textContent=`“${m.title}”을(를) 불러왔어요. 고친 뒤 같은 이름으로 저장하면 덮어씁니다.`;sync();render();renderMine();$('#make').scrollIntoView({behavior:'smooth'})}
+ else if(b.dataset.a==='share')shareScore(m,$('#mineMsg'));
  else if(b.dataset.a==='rn'){mineEdit=id;renderMine();card.ownerDocument.querySelector(`.mcard[data-id="${CSS.escape(id)}"] .rn`)?.focus()}
  else if(b.dataset.a==='rnno'){mineEdit=null;renderMine()}
  else if(b.dataset.a==='rnok'){const v=card.querySelector('.rn').value.trim();if(v){m.title=v.slice(0,40);m.updated=Date.now();putMine(a);if(S.mine===id)$('#saveName').value=m.title}mineEdit=null;renderMine()}
