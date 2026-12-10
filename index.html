@@ -43,7 +43,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
 .top nav{display:flex;flex-wrap:wrap;gap:4px 18px}.top nav a{color:var(--ink);text-decoration:none;padding:10px 0}.top nav a:hover{color:var(--red)}
 </style>
 <header class="top"><a class="logo" href="index.html" style="color:inherit;text-decoration:none"><i></i>하모니카 공방</a>
-<nav><a href="#make">악보 만들기</a><a href="#find">곡 찾기</a><a href="#keys">키 추천·구멍 지도</a><i class="sep" aria-hidden="true"></i><a href="guide.html">입문 가이드</a><a href="about.html">소개</a></nav></header>
+<nav><a href="#make">악보 만들기</a><a href="#find">곡 찾기</a><a href="#mine">내 악보</a><a href="#keys">키 추천·구멍 지도</a><i class="sep" aria-hidden="true"></i><a href="guide.html">입문 가이드</a><a href="about.html">소개</a></nav></header>
 
 <style>
 #make h1{font-size:clamp(32px,4.6vw,50px)}
@@ -128,6 +128,12 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
    <label id="keyWrap">키<select id="key"></select></label>
    <button class="go" id="fit">연주하기 쉽게 맞추기</button>
   </div>
+  <div class="savebar">
+   <label for="saveName" class="sr">악보 이름</label>
+   <input id="saveName" maxlength="40" placeholder="악보 이름 (예: 우리 엄마 애창곡)" autocomplete="off">
+   <button id="saveBtn">내 악보에 저장</button>
+  </div>
+  <p class="hint" id="saveMsg" aria-live="polite"></p>
   <details class="adv" id="adv"><summary>고급 설정<span id="advSum"></span></summary>
    <div class="row">
     <label>조옮김(반음)<span class="shift"><button id="dn" aria-label="반음 내리기">−</button><output id="shv">0</output><button id="up" aria-label="반음 올리기">+</button></span></label>
@@ -212,6 +218,29 @@ th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center;whit
 th:first-child,td:first-child{text-align:left;color:var(--mute);font-weight:400;position:sticky;left:0;background:var(--card)}
 thead th{font:600 15px "IBM Plex Mono",monospace}
 </style>
+<style>
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.savebar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.savebar input{flex:1 1 180px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
+#saveMsg{margin:6px 0 0;min-height:1em}#saveMsg a{color:var(--red)}
+.mine-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;align-items:center}
+.filebtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:16px;color:var(--ink)}
+.mcard{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.mcard.cur{border-color:var(--red)}
+.mcard h3{margin:0;font-size:17px;overflow-wrap:anywhere}.mcard .meta{font-size:13px;color:var(--mute)}
+.mcard em{font-style:normal;font:600 13px "IBM Plex Mono",monospace;color:var(--wood);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcard .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.mcard .btns button{min-height:38px;padding:0 12px;font-size:14px}
+.mcard .btns .del.sure{background:var(--red);border-color:var(--red);color:#fff}
+.mcard input{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg)}
+.mine-empty{padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}
+</style>
+<section class="band" id="mine"><div class="wrap">
+<h2>내 악보</h2>
+<p class="lead">직접 만든 악보를 저장해 두고 언제든 다시 불러올 수 있어요. 저장한 악보는 이 브라우저에만 보관되니, 다른 기기로 옮기거나 백업하려면 파일로 내보내세요.</p>
+<div class="mine-tools"><button id="exportBtn">파일로 내보내기</button><label class="filebtn">파일에서 가져오기<input type="file" id="importFile" accept=".json,application/json" hidden></label><span class="hint" id="mineMsg" aria-live="polite"></span></div>
+<div class="songs" id="mineList"></div>
+</div></section>
+
 <section class="band" id="keys"><div class="wrap">
 <div class="two">
  <div class="panel"><h2>어떤 키 하모니카가 맞을까?</h2><p class="hint" id="keyNote" style="margin:0 0 12px"></p><div class="keys" id="keyList"></div></div>
@@ -719,12 +748,66 @@ $('#harp').addEventListener('click',e=>{const r=e.target.closest('.hit');if(!r)r
  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();tone(m,ac.currentTime+.02,.4)}catch(err){}
  drawHarp(H,{h:h+1,d})});
 $('#keyList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;S.key=b.dataset.k;S.shift=best(true);sync();render()});
-const loadSong=i=>{if(!SONGS[i])return;stop();S.src=twoBars(SONGS[i].m);S.ts=SONGS[i].ts||'';S.shift=0;S.shift=best(false);render();$('#make').scrollIntoView({behavior:'smooth'})};
+const loadSong=i=>{if(!SONGS[i])return;stop();S.src=twoBars(SONGS[i].m);S.ts=SONGS[i].ts||'';S.mine='';if($('#saveName'))$('#saveName').value=SONGS[i].t;if($('#saveMsg'))$('#saveMsg').textContent='';S.shift=0;S.shift=best(false);render();$('#make').scrollIntoView({behavior:'smooth'})};
 $('#songs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)loadSong(+b.dataset.s)});
 const fromHash=()=>{const h=location.hash.match(/^#song-(\d+)$/);if(h)loadSong(+h[1])};addEventListener('hashchange',fromHash);
 $('#q').addEventListener('input',songs);
 $('#fType').addEventListener('change',e=>{S.type=e.target.value;sync();hint();stop();render()});
 $('#fKey').addEventListener('change',e=>{S.key=e.target.value;sync();stop();render()});
+/* 내 악보: 이 브라우저(localStorage)에 저장 */
+const MKEY='harptab.mine.v1',TYPEN={dia:'10홀 다이아토닉',chr12:'12홀 크로매틱',chr16:'16홀 크로매틱',tr21:'21홀 트레몰로',tr24:'24홀 트레몰로'};
+let mineEdit=null,mineDel=null,mineDelT=0;
+const getMine=()=>{try{const a=JSON.parse(localStorage.getItem(MKEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.src==='string'):[]}catch(e){return[]}};
+const putMine=a=>{try{localStorage.setItem(MKEY,JSON.stringify(a));return true}catch(e){return false}};
+const today=()=>{const d=new Date();return`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`};
+function saveScore(){
+ if(!S.src.trim()){$('#saveMsg').textContent='저장할 멜로디가 없어요. 먼저 멜로디를 입력하세요.';return}
+ const a=getMine(),name=($('#saveName').value.trim()||'내 악보 '+today()).slice(0,40),now=Date.now();
+ const rec={title:name,src:S.src,type:S.type,key:S.key,tonic:S.tonic,shift:S.shift,ts:S.ts||'',updated:now};
+ let it=a.find(x=>x.id===S.mine&&x.title===name);
+ if(it)Object.assign(it,rec);else{it={id:String(now),...rec};a.push(it)}
+ if(!putMine(a)){$('#saveMsg').textContent='브라우저 저장 공간을 쓸 수 없어 저장하지 못했어요.';return}
+ S.mine=it.id;save();$('#saveName').value=name;
+ $('#saveMsg').innerHTML=`“${esc(name)}” 저장했어요. <a href="#mine">내 악보 보기</a>`;renderMine();
+}
+function renderMine(){
+ const a=getMine().sort((x,y)=>(y.updated||0)-(x.updated||0));
+ $('#mineList').innerHTML=a.length?a.map(m=>`<div class="mcard${m.id===S.mine?' cur':''}" data-id="${esc(m.id)}">
+  ${mineEdit===m.id?`<input class="rn" value="${esc(m.title)}" maxlength="40" aria-label="새 이름">`:`<h3>${esc(m.title)}</h3>`}
+  <span class="meta">${esc(TYPEN[m.type]||'')}${m.type&&m.type[0]!=='c'?' · '+esc(m.key||'C')+'키':''} · ${esc(new Date(m.updated||0).toLocaleDateString('ko-KR'))}</span>
+  <em>${esc((m.src.split('\n')[0]||'').slice(0,60))}</em>
+  <span class="btns">${mineEdit===m.id?'<button data-a="rnok">이름 저장</button><button data-a="rnno">취소</button>':`<button data-a="load" class="go">불러오기</button><button data-a="rn">이름 바꾸기</button><button data-a="del" class="del${mineDel===m.id&&Date.now()-mineDelT<4000?' sure':''}">${mineDel===m.id&&Date.now()-mineDelT<4000?'정말 삭제':'삭제'}</button>`}</span>
+ </div>`).join(''):'<div class="mine-empty">아직 저장한 악보가 없어요. 위에서 멜로디를 만들고 <b>내 악보에 저장</b>을 눌러 보세요.</div>';
+ $('#exportBtn').disabled=!a.length;
+}
+$('#saveBtn').addEventListener('click',saveScore);
+$('#saveName').addEventListener('keydown',e=>{if(e.key==='Enter')saveScore()});
+$('#mineList').addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]'),card=e.target.closest('.mcard');if(!b||!card)return;
+ const id=card.dataset.id,a=getMine(),m=a.find(x=>x.id===id);if(!m)return;
+ if(b.dataset.a==='load'){stop();Object.assign(S,{src:m.src,type:m.type||S.type,key:m.key||'C',tonic:m.tonic||'C',shift:m.shift||0,ts:m.ts||'',mine:m.id});$('#saveName').value=m.title;$('#saveMsg').textContent=`“${m.title}”을(를) 불러왔어요. 고친 뒤 같은 이름으로 저장하면 덮어씁니다.`;sync();render();renderMine();$('#make').scrollIntoView({behavior:'smooth'})}
+ else if(b.dataset.a==='rn'){mineEdit=id;renderMine();card.ownerDocument.querySelector(`.mcard[data-id="${CSS.escape(id)}"] .rn`)?.focus()}
+ else if(b.dataset.a==='rnno'){mineEdit=null;renderMine()}
+ else if(b.dataset.a==='rnok'){const v=card.querySelector('.rn').value.trim();if(v){m.title=v.slice(0,40);m.updated=Date.now();putMine(a);if(S.mine===id)$('#saveName').value=m.title}mineEdit=null;renderMine()}
+ else if(b.dataset.a==='del'){if(mineDel===id&&Date.now()-mineDelT<4000){putMine(a.filter(x=>x.id!==id));if(S.mine===id){S.mine='';save()}mineDel=null;$('#mineMsg').textContent=`“${m.title}”을(를) 삭제했어요.`}else{mineDel=id;mineDelT=Date.now();setTimeout(renderMine,4100)}renderMine()}
+});
+$('#mineList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('rn'))e.target.closest('.mcard').querySelector('[data-a="rnok"]').click()});
+$('#exportBtn').addEventListener('click',()=>{
+ const a=getMine();if(!a.length)return;
+ const url=URL.createObjectURL(new Blob([JSON.stringify({app:'harmonica-gongbang',version:1,scores:a},null,1)],{type:'application/json'}));
+ const l=document.createElement('a');l.href=url;l.download=`harmonica-my-scores-${today().replace(/\./g,'-')}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ $('#mineMsg').textContent=`악보 ${a.length}개를 파일로 내보냈어요.`;
+});
+$('#importFile').addEventListener('change',async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const j=JSON.parse(await f.text()),list=(Array.isArray(j)?j:j.scores)||[],a=getMine();let n=0;
+  for(const x of list){if(!x||typeof x.src!=='string'||!x.src.trim())continue;
+   if(a.some(y=>y.title===x.title&&y.src===x.src))continue;
+   a.push({id:String(Date.now()+n),title:String(x.title||'가져온 악보').slice(0,40),src:x.src.slice(0,20000),type:TYPEN[x.type]?x.type:'tr24',key:String(x.key||'C'),tonic:String(x.tonic||'C'),shift:Math.max(-24,Math.min(24,+x.shift||0)),ts:String(x.ts||''),updated:Date.now()});n++}
+  putMine(a);renderMine();$('#mineMsg').textContent=n?`악보 ${n}개를 가져왔어요.`:'새로 가져올 악보가 없어요(이미 있는 악보는 건너뜁니다).';
+ }catch(err){$('#mineMsg').textContent='이 파일은 읽을 수 없어요. 하모니카 공방에서 내보낸 .json 파일인지 확인해 주세요.'}
+});
+renderMine();
 $('#vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;stop();S.view=b.dataset.v;render()});
 $('#lvchips').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;S.lvf=b.dataset.l;save();songs()});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.sf=b.dataset.f;save();songs()});
