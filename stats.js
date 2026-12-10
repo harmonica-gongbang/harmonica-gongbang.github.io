@@ -9,11 +9,13 @@
    - 전체: 날마다 센 '오늘' 숫자의 누적 합
    ─────────────────────────────────────────────── */
 const CONFIG = {
-  apiKey: '',
-  authDomain: '',
-  databaseURL: '',
-  projectId: '',
-  appId: ''
+  apiKey: 'AIzaSyCuQJoN8x5uT_TNw9go1SSUYVF8pV1Z4Z8',
+  authDomain: 'harmonica-gongbang.firebaseapp.com',
+  databaseURL: 'https://harmonica-gongbang-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: 'harmonica-gongbang',
+  storageBucket: 'harmonica-gongbang.firebasestorage.app',
+  messagingSenderId: '1027822803421',
+  appId: '1:1027822803421:web:2d044b8b07ff78e508fe34'
 };
 
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
