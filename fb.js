@@ -22,6 +22,6 @@ export function getFb() {
    AI 기능은 기존 로그인·통계와 섞이지 않도록 별도 버전의 SDK와 별도 앱 이름('ai')으로 띄웁니다. */
 export const AI_SDK = 'https://www.gstatic.com/firebasejs/13.4.0/';
 export const AI_MODEL = 'gemini-3.8-flash';
-// App Check(reCAPTCHA v3) 사이트 키. Firebase 콘솔 App Check에 등록한 키를 넣으세요. 비어 있으면 App Check 없이 호출합니다.
-export const APPCHECK_SITE_KEY = '';
+// App Check(Fraud Defense = reCAPTCHA Enterprise, 점수 기반 Web 키) 사이트 키. Firebase 콘솔 App Check에 등록한 키를 넣으세요. 비어 있으면 App Check 없이 호출합니다.
+export const APPCHECK_SITE_KEY = '6LfcBEQuAAAAAGwvuI-TXVSlflctc8lnLAe2fS1-';
 export const AI_DAILY_LIMIT = 10; // 한 사람당 하루 인식 횟수

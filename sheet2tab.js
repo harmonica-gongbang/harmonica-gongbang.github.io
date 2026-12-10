@@ -9,7 +9,7 @@ async function getModel() {
     const app = getApps().find(a => a.name === 'ai') || initializeApp(CONFIG, 'ai');
     if (APPCHECK_SITE_KEY) {
       const ac = await import(AI_SDK + 'firebase-app-check.js');
-      ac.initializeAppCheck(app, { provider: new ac.ReCaptchaV3Provider(APPCHECK_SITE_KEY), isTokenAutoRefreshEnabled: true });
+      ac.initializeAppCheck(app, { provider: new ac.ReCaptchaEnterpriseProvider(APPCHECK_SITE_KEY), isTokenAutoRefreshEnabled: true });
     }
     const { getAI, getGenerativeModel, GoogleAIBackend } = await import(AI_SDK + 'firebase-ai.js');
     const ai = getAI(app, { backend: new GoogleAIBackend() });

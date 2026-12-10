@@ -76,5 +76,5 @@
 - **음원 → 악보** (`audio2tab.js`): Spotify Basic Pitch(Apache-2.0) 모델을 `vendor/basic-pitch/`, TensorFlow.js 3.21을 `vendor/tf.min.js`로 함께 배포합니다. 브라우저 안에서만 처리하며 처음 쓸 때만 약 2MB를 내려받습니다.
 - **악보 사진·PDF → 악보** (`sheet2tab.js`): Firebase AI Logic + Gemini Developer API(무료 등급). 설정 값은 `fb.js`의 `AI_SDK`, `AI_MODEL`, `APPCHECK_SITE_KEY`, `AI_DAILY_LIMIT`.
   1. Firebase 콘솔 → AI 서비스 → AI Logic → 시작하기 → Gemini Developer API 선택
-  2. reCAPTCHA v3 사이트 키를 만들어 App Check에 등록하고, 사이트 키를 `fb.js`의 `APPCHECK_SITE_KEY`에 넣기
+  2. Google Cloud Fraud Defense(reCAPTCHA Enterprise) 점수 기반 Web 키를 App Check에 등록하고, 사이트 키를 `fb.js`의 `APPCHECK_SITE_KEY`에 넣기
   3. `database.rules.json`(aiUse 규칙 포함)을 Realtime Database 규칙에 게시
