@@ -234,7 +234,8 @@ thead th{font:600 15px "IBM Plex Mono",monospace}
 .mcard.sel{background:color-mix(in srgb,var(--red) 6%,var(--card))}
 .mcard h3{margin:0;font-size:17px;overflow-wrap:anywhere}.mcard .meta{font-size:13px;color:var(--mute)}
 .mcard em{font-style:normal;font:600 13px "IBM Plex Mono",monospace;color:var(--wood);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mcard .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.mcard .btns button{min-height:38px;padding:0 12px;font-size:14px}
+#mineList{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.mcard .btns{display:flex;gap:6px;margin-top:auto;padding-top:4px}.mcard .btns button{min-height:38px;padding:0 10px;font-size:14px;white-space:nowrap}.mcard .btns button:first-child{flex:1}
 .mcard .btns .del.sure{background:var(--red);border-color:var(--red);color:#fff}
 .mcard input{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg)}
 .authbtn{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;cursor:pointer;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -834,7 +835,7 @@ function renderMine(){
   <div class="mtop">${mineEdit===m.id?`<input class="rn" value="${esc(m.title)}" maxlength="40" aria-label="새 이름">`:`<h3>${esc(m.title)}</h3>`}<label class="pick" title="내보낼 악보로 선택"><input type="checkbox" data-a="sel"${mineSel.has(m.id)?' checked':''} aria-label="${esc(m.title)} 선택"></label></div>
   <span class="meta">${esc(TYPEN[m.type]||'')}${m.type&&m.type[0]!=='c'?' · '+esc(m.key||'C')+'키':''} · ${esc(new Date(m.updated||0).toLocaleDateString('ko-KR'))}</span>
   <em>${esc((m.src.split('\n')[0]||'').slice(0,60))}</em>
-  <span class="btns">${mineEdit===m.id?'<button data-a="rnok">이름 저장</button><button data-a="rnno">취소</button>':`<button data-a="load" class="go">불러오기</button><button data-a="rn">이름 바꾸기</button><button data-a="del" class="del${mineDel===m.id&&Date.now()-mineDelT<4000?' sure':''}">${mineDel===m.id&&Date.now()-mineDelT<4000?'정말 삭제':'삭제'}</button>`}</span>
+  <span class="btns">${mineEdit===m.id?'<button data-a="rnok">이름 저장</button><button data-a="rnno">취소</button>':`<button data-a="load" class="go">불러오기</button><button data-a="rn">이름 변경</button><button data-a="del" class="del${mineDel===m.id&&Date.now()-mineDelT<4000?' sure':''}">${mineDel===m.id&&Date.now()-mineDelT<4000?'정말 삭제':'삭제'}</button>`}</span>
  </div>`).join(''):'<div class="mine-empty">아직 저장한 악보가 없어요. 위에서 멜로디를 만들고 <b>내 악보에 저장</b>을 눌러 보세요.</div>';
  for(const k of [...mineSel])if(!a.some(x=>x.id===k))mineSel.delete(k);
  const all=a.length&&a.every(x=>mineSel.has(x.id));
