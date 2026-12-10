@@ -225,9 +225,13 @@ thead th{font:600 15px "IBM Plex Mono",monospace}
 .savebar input{flex:1 1 180px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
 #saveMsg{margin:6px 0 0;min-height:1em}#saveMsg a{color:var(--red)}
 .mine-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;align-items:center}
-.filebtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:16px;color:var(--ink)}
+.filebtn{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:0;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:16px;color:var(--ink)}
 .mcard{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .mcard.cur{border-color:var(--red)}
+.mcard .mtop{display:flex;align-items:flex-start;gap:10px}.mcard .mtop h3,.mcard .mtop .rn{flex:1;min-width:0}
+.mcard .pick{flex:none;display:flex;flex-direction:row;align-items:center;justify-content:center;width:28px;height:28px;margin:-2px -4px 0 0;cursor:pointer}
+.mcard .pick input{width:20px;height:20px;accent-color:var(--red);cursor:pointer;margin:0}
+.mcard.sel{background:color-mix(in srgb,var(--red) 6%,var(--card))}
 .mcard h3{margin:0;font-size:17px;overflow-wrap:anywhere}.mcard .meta{font-size:13px;color:var(--mute)}
 .mcard em{font-style:normal;font:600 13px "IBM Plex Mono",monospace;color:var(--wood);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mcard .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.mcard .btns button{min-height:38px;padding:0 12px;font-size:14px}
@@ -244,7 +248,7 @@ thead th{font:600 15px "IBM Plex Mono",monospace}
 <h2>내 악보</h2>
 <p class="lead">직접 만든 악보를 저장해 두고 언제든 다시 불러올 수 있어요. 로그인하지 않으면 이 브라우저에만 보관되고, Google 계정으로 로그인하면 휴대폰·PC 어디서나 같은 악보를 볼 수 있어요.</p>
 <div class="acct" id="acct" hidden></div>
-<div class="mine-tools"><button id="exportBtn">파일로 내보내기</button><label class="filebtn">파일에서 가져오기<input type="file" id="importFile" accept=".json,application/json" hidden></label><span class="hint" id="mineMsg" aria-live="polite"></span></div>
+<div class="mine-tools"><button id="selAllBtn">전체 선택</button><button id="exportBtn">선택한 악보 내보내기</button><label class="filebtn">파일에서 가져오기<input type="file" id="importFile" accept=".json,application/json" hidden></label><span class="hint" id="mineMsg" aria-live="polite"></span></div>
 <div class="songs" id="mineList"></div>
 </div></section>
 
@@ -763,7 +767,7 @@ $('#fType').addEventListener('change',e=>{S.type=e.target.value;sync();hint();st
 $('#fKey').addEventListener('change',e=>{S.key=e.target.value;sync();stop();render()});
 /* 내 악보: 이 브라우저(localStorage)에 저장 */
 const MKEY='harptab.mine.v1',TYPEN={dia:'10홀 다이아토닉',chr12:'12홀 크로매틱',chr16:'16홀 크로매틱',tr21:'21홀 트레몰로',tr24:'24홀 트레몰로'};
-let mineEdit=null,mineDel=null,mineDelT=0;
+let mineEdit=null,mineDel=null,mineDelT=0;const mineSel=new Set();
 const okRec=x=>x&&typeof x.src==='string'&&typeof x.id==='string';
 const getLocal=()=>{try{const a=JSON.parse(localStorage.getItem(MKEY)||'[]');return Array.isArray(a)?a.filter(okRec):[]}catch(e){return[]}};
 const putLocal=a=>{try{localStorage.setItem(MKEY,JSON.stringify(a));return true}catch(e){return false}};
@@ -826,19 +830,23 @@ function saveScore(){
 }
 function renderMine(){
  const a=getMine().sort((x,y)=>(y.updated||0)-(x.updated||0));
- $('#mineList').innerHTML=a.length?a.map(m=>`<div class="mcard${m.id===S.mine?' cur':''}" data-id="${esc(m.id)}">
-  ${mineEdit===m.id?`<input class="rn" value="${esc(m.title)}" maxlength="40" aria-label="새 이름">`:`<h3>${esc(m.title)}</h3>`}
+ $('#mineList').innerHTML=a.length?a.map(m=>`<div class="mcard${m.id===S.mine?' cur':''}${mineSel.has(m.id)?' sel':''}" data-id="${esc(m.id)}">
+  <div class="mtop">${mineEdit===m.id?`<input class="rn" value="${esc(m.title)}" maxlength="40" aria-label="새 이름">`:`<h3>${esc(m.title)}</h3>`}<label class="pick" title="내보낼 악보로 선택"><input type="checkbox" data-a="sel"${mineSel.has(m.id)?' checked':''} aria-label="${esc(m.title)} 선택"></label></div>
   <span class="meta">${esc(TYPEN[m.type]||'')}${m.type&&m.type[0]!=='c'?' · '+esc(m.key||'C')+'키':''} · ${esc(new Date(m.updated||0).toLocaleDateString('ko-KR'))}</span>
   <em>${esc((m.src.split('\n')[0]||'').slice(0,60))}</em>
   <span class="btns">${mineEdit===m.id?'<button data-a="rnok">이름 저장</button><button data-a="rnno">취소</button>':`<button data-a="load" class="go">불러오기</button><button data-a="rn">이름 바꾸기</button><button data-a="del" class="del${mineDel===m.id&&Date.now()-mineDelT<4000?' sure':''}">${mineDel===m.id&&Date.now()-mineDelT<4000?'정말 삭제':'삭제'}</button>`}</span>
  </div>`).join(''):'<div class="mine-empty">아직 저장한 악보가 없어요. 위에서 멜로디를 만들고 <b>내 악보에 저장</b>을 눌러 보세요.</div>';
- $('#exportBtn').disabled=!a.length;
+ for(const k of [...mineSel])if(!a.some(x=>x.id===k))mineSel.delete(k);
+ const all=a.length&&a.every(x=>mineSel.has(x.id));
+ $('#selAllBtn').textContent=all?'선택 해제':'전체 선택';$('#selAllBtn').disabled=!a.length;
+ $('#exportBtn').textContent=mineSel.size?`선택한 악보 내보내기 (${mineSel.size})`:'선택한 악보 내보내기';
 }
 $('#saveBtn').addEventListener('click',saveScore);
 $('#saveName').addEventListener('keydown',e=>{if(e.key==='Enter')saveScore()});
 $('#mineList').addEventListener('click',e=>{
  const b=e.target.closest('[data-a]'),card=e.target.closest('.mcard');if(!b||!card)return;
  const id=card.dataset.id,a=getMine(),m=a.find(x=>x.id===id);if(!m)return;
+ if(b.dataset.a==='sel'){if(b.checked)mineSel.add(id);else mineSel.delete(id);$('#mineMsg').textContent='';renderMine();return}
  if(b.dataset.a==='load'){stop();Object.assign(S,{src:m.src,type:m.type||S.type,key:m.key||'C',tonic:m.tonic||'C',shift:m.shift||0,ts:m.ts||'',mine:m.id});$('#saveName').value=m.title;$('#saveMsg').textContent=`“${m.title}”을(를) 불러왔어요. 고친 뒤 같은 이름으로 저장하면 덮어씁니다.`;sync();render();renderMine();$('#make').scrollIntoView({behavior:'smooth'})}
  else if(b.dataset.a==='rn'){mineEdit=id;renderMine();card.ownerDocument.querySelector(`.mcard[data-id="${CSS.escape(id)}"] .rn`)?.focus()}
  else if(b.dataset.a==='rnno'){mineEdit=null;renderMine()}
@@ -846,8 +854,12 @@ $('#mineList').addEventListener('click',e=>{
  else if(b.dataset.a==='del'){if(mineDel===id&&Date.now()-mineDelT<4000){putMine(a.filter(x=>x.id!==id));if(S.mine===id){S.mine='';save()}mineDel=null;$('#mineMsg').textContent=`“${m.title}”을(를) 삭제했어요.`}else{mineDel=id;mineDelT=Date.now();setTimeout(renderMine,4100)}renderMine()}
 });
 $('#mineList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('rn'))e.target.closest('.mcard').querySelector('[data-a="rnok"]').click()});
+$('#selAllBtn').addEventListener('click',()=>{const a=getMine();if(a.length&&a.every(x=>mineSel.has(x.id)))mineSel.clear();else a.forEach(x=>mineSel.add(x.id));$('#mineMsg').textContent='';renderMine()});
 $('#exportBtn').addEventListener('click',()=>{
- const a=getMine();if(!a.length)return;
+ const all=getMine();
+ if(!all.length){$('#mineMsg').textContent='내보낼 악보가 없어요. 먼저 악보를 저장해 주세요.';return}
+ const a=all.filter(x=>mineSel.has(x.id));
+ if(!a.length){$('#mineMsg').textContent='내보낼 악보를 선택해 주세요. 카드 오른쪽 위의 체크 상자를 누르거나 "전체 선택"을 누르면 돼요.';return}
  const url=URL.createObjectURL(new Blob([JSON.stringify({app:'harmonica-gongbang',version:1,scores:a},null,1)],{type:'application/json'}));
  const l=document.createElement('a');l.href=url;l.download=`harmonica-my-scores-${today().replace(/\./g,'-')}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
  $('#mineMsg').textContent=`악보 ${a.length}개를 파일로 내보냈어요.`;
