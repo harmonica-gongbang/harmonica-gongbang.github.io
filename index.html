@@ -208,7 +208,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 </div>
 <div class="chips" id="lvchips" role="group" aria-label="난이도로 거르기">
  <span class="chlab">난이도</span>
- <button data-l="all">전체</button>
+ <button data-l="all">전체 <b></b></button>
  <button data-l="1"><i class="lv lv1">Lv.1</i>입문 <b></b></button>
  <button data-l="2"><i class="lv lv2">Lv.2</i>초급 <b></b></button>
  <button data-l="3"><i class="lv lv3">Lv.3</i>중급 <b></b></button>
@@ -320,6 +320,7 @@ thead th{font:600 15px "IBM Plex Mono",monospace}
 .acts{container-type:inline-size}
 @container (max-width:600px){.tempo{flex:1 1 0;min-width:0}.tempo input[type=range]{flex:1;width:auto;min-width:40px}.tools{width:100%;margin-left:0}.tools button{flex:1}}
 @container (max-width:360px){.tempo>span:first-child{display:none}}
+.chips button.zero{opacity:.45}
 .mine-empty{padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}
 </style>
 <section class="band" id="mine"><div class="wrap">
@@ -1281,11 +1282,13 @@ function songs(){
  $('#fType').value=S.type;$('#fKey').value=S.key;$('#fKeyWrap').hidden=S.type[0]==='c';
  const q=$('#q').value.trim().toLowerCase(),flt=S.sf||'all',lvf=/^[1-4]$/.test(S.lvf)?S.lvf:'all',RANK={ok:0,shift:1,tech:2,hard:3},LR={1:0,2:1,3:2,4:3};
  const all=SONGS.map((s,i)=>({s,i,f:songFit(s)})),byQ=all.filter(x=>!q||(x.s.t+x.s.e+x.s.g).toLowerCase().includes(q)),byName=byQ.filter(x=>lvf==='all'||x.s.lv===lvf);
- const lc={all:byQ.length,1:0,2:0,3:0,4:0};byQ.forEach(x=>lc[x.s.lv]++);
- document.querySelectorAll('#lvchips button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.l===lvf));const e=b.querySelector('b');if(e)e.textContent=lc[b.dataset.l]});
+ // 두 줄의 숫자는 서로의 선택을 반영: 난이도 칸 = 검색 + 연주 가능 필터, 연주 가능 칸 = 검색 + 난이도 필터
+ const fitOk=x=>flt==='all'||(flt==='tech'?(x.f.k==='tech'||x.f.k==='hard'):x.f.k===flt);
+ const byFit=byQ.filter(fitOk),lc={all:byFit.length,1:0,2:0,3:0,4:0};byFit.forEach(x=>lc[x.s.lv]++);
+ document.querySelectorAll('#lvchips button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.l===lvf));const e=b.querySelector('b');if(e)e.textContent=lc[b.dataset.l];b.classList.toggle('zero',!lc[b.dataset.l]&&b.dataset.l!==lvf)});
  const cnt={all:byName.length,ok:0,shift:0,tech:0};byName.forEach(x=>{cnt[x.f.k==='hard'?'tech':x.f.k]++});
- document.querySelectorAll('#chips button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.f===flt));b.querySelector('b').textContent=cnt[b.dataset.f]});
- const f=byName.filter(x=>flt==='all'||(flt==='tech'?(x.f.k==='tech'||x.f.k==='hard'):x.f.k===flt)).sort((a,b)=>RANK[a.f.k]-RANK[b.f.k]||LR[a.s.lv]-LR[b.s.lv]||a.i-b.i);
+ document.querySelectorAll('#chips button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.f===flt));b.querySelector('b').textContent=cnt[b.dataset.f];b.classList.toggle('zero',!cnt[b.dataset.f]&&b.dataset.f!==flt)});
+ const f=byName.filter(fitOk).sort((a,b)=>RANK[a.f.k]-RANK[b.f.k]||LR[a.s.lv]-LR[b.s.lv]||a.i-b.i);
  const sig=[q,flt,lvf,S.type,S.key].join('|');if(sig!==songSig){songSig=sig;songShow=SPAGE}
  const shown=f.slice(0,songShow),rest=f.length-shown.length;
  $('#songMore').innerHTML=rest>0?`<span>${f.length}곡 중 ${shown.length}곡</span><button type="button" data-more="1">더 보기 (${Math.min(rest,SPAGE)}곡)</button>`:f.length>SPAGE?`<span>${f.length}곡 모두 표시</span><button type="button" data-more="0">접기</button>`:'';
